@@ -201,7 +201,6 @@ export function CardSearcherForm() {
       }
 
       const englishName = card.name ?? "";
-      console.log({ card });
       setCard({
         name: englishName,
         cardType,
@@ -267,7 +266,6 @@ export function CardSearcherForm() {
         setWikiError("No se pudo obtener datos de la wiki.");
         return;
       }
-      console.log({ data });
       setWikiCardData(data);
       setWikiPreviewUrl(data.image_url ?? null);
     } catch (e) {

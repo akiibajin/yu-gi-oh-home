@@ -1,9 +1,15 @@
 import { CardMakerForm } from "@/pages/card-maker/component/card-maker-form";
-import { CardPreviewWrapper } from "@/pages/card-maker/component/card-preview-wrapper";
+import { CardPreviewWrapper } from "@/pages/card-maker/component/card-preview/card-preview-wrapper";
 import { DeckImporterForm } from "@/pages/card-maker/component/deck-importer-form";
 import { CardSearcherForm } from "@/pages/card-maker/component/card-searcher-form";
 import { Button } from "@/components/ui/warcraftcn/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/warcraftcn/card";
 import { useEffect, useState } from "react";
 import type { YugiohCardDraft } from "@/lib/types";
 import useCardStore from "@/pages/card-maker/state";
@@ -128,7 +134,7 @@ function CardMakerView() {
   return (
     <div className="flex flex-1 size-full gap-4">
       <div className="flex w-full flex-col gap-4 md:flex-row">
-        <div className="w-full md:w-auto md:h-min md:max-w-115 md:flex-none space-y-4">
+        <div className="w-full md:w-auto md:h-min md:max-w-115 lg:max-h-full lg:flex lg:flex-col space-y-4">
           <CardPreviewWrapper />
           {cards.length ? (
             <Card className="w-full">
@@ -150,21 +156,22 @@ function CardMakerView() {
                             : "border-border hover:border-muted-foreground/60"
                         }`}
                       >
-                        <img className="size-8" src={c.imgUrl} alt={c.name} />
+                        <img className="size-12" src={c.imgUrl} alt={c.name} />
                         <span className="truncate">{c.name}</span>
                       </button>
                     );
                   })}
                 </div>
-                <div className="mt-3 flex py-2 px-3 justify-end">
+                <CardFooter className="flex justify-end">
                   <Button
                     type="button"
                     variant="frame"
+                    className="px-3 py-2"
                     onClick={() => void onOpenImportedCardsFolder()}
                   >
                     Abrir carpeta
                   </Button>
-                </div>
+                </CardFooter>
               </CardContent>
             </Card>
           ) : null}

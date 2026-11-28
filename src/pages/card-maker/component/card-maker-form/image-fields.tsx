@@ -11,8 +11,8 @@ import type { YugiohCardDraft } from "@/lib/types";
 import type { SetDraftField } from "./types";
 import { Label } from "@/components/ui/warcraftcn/label";
 import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import useFactionStore from "@/lib/faction-store";
 import { useEffect } from "react";
+import { useFactionStore } from "@/lib/faction-store";
 
 export function CardMakerImageFields(props: {
   draft: Partial<YugiohCardDraft>;

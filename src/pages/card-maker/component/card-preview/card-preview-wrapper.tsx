@@ -1,4 +1,4 @@
-import { CardPreview } from "./card-preview";
+import { CardPreview } from "../card-preview";
 import { Button } from "@/components/ui/warcraftcn/button";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";

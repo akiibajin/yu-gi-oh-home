@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import NumberCardLabel from "./numberCardLabel";
 import PendulumStats from "./pendulum-stats";
 import { SecondaryDescriptionSection } from "./secondary-description-section";
+import { getSecondaryBorder } from "@/lib/get-secondary-template";
 
 interface SecondaryDescriptionProps {
   pendulumDescription: string;
@@ -12,6 +13,7 @@ interface SecondaryDescriptionProps {
   description: string;
   descriptionImage: string;
   spellDescriptionImage: string;
+  borderImage: string;
   scale?: number;
   size?: "standard" | "large";
   fontSize: number;
@@ -27,6 +29,7 @@ export function SecondaryDescription(props: SecondaryDescriptionProps) {
     description,
     descriptionImage,
     spellDescriptionImage,
+    borderImage,
     scale = 0,
     size = "standard",
     fontSize,
@@ -35,27 +38,20 @@ export function SecondaryDescription(props: SecondaryDescriptionProps) {
   const descriptionRef = useRef<HTMLDivElement | null>(null);
   const pendulumSectionRef = useRef<HTMLDivElement | null>(null);
   const numberDescriptionRef = useRef<HTMLDivElement | null>(null);
-  const [pendulumBoundaryY, setPendulumBoundaryY] = useState(0);
+  const [effectBoundaryY, seteffEctBoundaryY] = useState(0);
   const [numberLabelTop, setNumberLabelTop] = useState(0);
   const hasDescription = description.trim().length > 0;
-  const hasPendulumDescription = pendulumDescription.trim().length > 0;
 
   useLayoutEffect(() => {
     const container = descriptionRef.current;
     if (!container) return;
 
     const updateLayout = () => {
-      onHeightChange(container.getBoundingClientRect().height);
-      const pendulumSection = pendulumSectionRef.current;
+      onHeightChange(container.getBoundingClientRect().height + 18);
       const coordinateOrigin =
         container.offsetParent?.getBoundingClientRect().top ??
         container.getBoundingClientRect().top;
-      const boundaryY = pendulumSection
-        ? pendulumSection.getBoundingClientRect().top - coordinateOrigin
-        : 0;
-      setPendulumBoundaryY((current) =>
-        Math.abs(current - boundaryY) < 0.1 ? current + 12 : boundaryY + 12,
-      );
+      seteffEctBoundaryY((current) => (Math.abs(current - numberTop) < 0.1 ? current : numberTop));
 
       const numberSection = numberDescriptionRef.current;
       const numberTop = numberSection
@@ -90,45 +86,45 @@ export function SecondaryDescription(props: SecondaryDescriptionProps) {
           scale={scale}
           placement="boundary"
           className="-translate-y-full"
-          style={{ top: pendulumBoundaryY }}
+          style={{ top: effectBoundaryY + 12 }}
         />
       )}
       <div
         ref={descriptionRef}
         className={cn(
-          "relative z-0 flex h-auto max-h-58 w-full flex-col overflow-hidden text-black",
+          "relative z-0 flex -mb-3.5 h-auto max-h-58 w-full flex-col overflow-hidden text-black",
           size === "large" ? "-mx-1.75 min-w-106" : "-mx-2.25 min-w-99.25",
         )}
       >
         {isPendulum ? (
           <>
-            {hasPendulumDescription && (
-              <div ref={pendulumSectionRef}>
-                <SecondaryDescriptionSection
-                  backgroundImage={spellDescriptionImage}
-                  className="pb-3"
-                  text={pendulumDescription}
-                  fontSize={fontSize}
-                />
-              </div>
-            )}
             {hasDescription && (
               <div ref={numberDescriptionRef}>
                 <SecondaryDescriptionSection
+                  borderImage={borderImage}
                   backgroundImage={descriptionImage}
-                  className="pb-4.75 max-h-full"
+                  className="max-h-full"
                   text={description}
                   fontSize={fontSize}
                 />
               </div>
             )}
+            <div ref={pendulumSectionRef}>
+              <SecondaryDescriptionSection
+                borderImage={getSecondaryBorder(null, "Spell")}
+                backgroundImage={spellDescriptionImage}
+                text={pendulumDescription}
+                fontSize={fontSize}
+              />
+            </div>
           </>
         ) : (
           hasDescription && (
             <div ref={numberDescriptionRef}>
               <SecondaryDescriptionSection
+                borderImage={borderImage}
                 backgroundImage={descriptionImage}
-                className="pb-4.5 max-h-full"
+                className="max-h-full"
                 text={description}
                 fontSize={fontSize}
               />

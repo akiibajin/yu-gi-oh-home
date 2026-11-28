@@ -9,6 +9,8 @@ import { create } from "zustand";
 
 export interface CardDisplayState {
   showName?: boolean;
+  colorName: string;
+  isColorNameCustom: boolean;
   showNameBox?: boolean;
   showDescription?: boolean;
   showStatsBox?: boolean;
@@ -26,6 +28,8 @@ export interface CardDisplayState {
 const initialDisplay: Omit<CardDisplayState, "setDisplay" | "resetDisplay"> = {
   showName: true,
   showNameBox: false,
+  colorName: "auto",
+  isColorNameCustom: false,
   showDescription: true,
   showStatsBox: true,
   template: "primary",

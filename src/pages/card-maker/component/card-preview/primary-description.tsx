@@ -12,9 +12,7 @@ export type PrimaryDescriptionProps = {
   isVoidDescriptionStatsBox: boolean;
   isVoidInverseDescriptionStatsBox: boolean;
   isSecondaryTemplate: boolean;
-  descriptionImageOpacity: number;
   descriptionTextSize: "small" | "normal" | "big";
-  descriptionTextColorClass: string;
   draft: Partial<YugiohCardDraft>;
   typeCardImg: {
     description: string;
@@ -34,15 +32,20 @@ const PrimaryDescription = (props: PrimaryDescriptionProps) => {
     isVoidDescriptionStatsBox,
     isVoidInverseDescriptionStatsBox,
     isSecondaryTemplate,
-    descriptionImageOpacity,
     descriptionTextSize,
-    descriptionTextColorClass,
     draft,
     typeCardImg,
     monsterDescription,
     numberLabelValue,
     isLink,
   } = props;
+  const isMonster = draft.cardType === "Monster";
+  const isXyz = isMonster && (draft.monsterType?.includes("Xyz") ?? false);
+  const isSynchro = isMonster && (draft.monsterType?.includes("Synchro") ?? false);
+  const isFusion = isMonster && (draft.monsterType?.includes("Fusion") ?? false);
+  const descriptionImageOpacity = draft.descriptionImageOpacity ?? (isSynchro || isXyz ? 0.8 : 0.5);
+  const isXyzOrLink = Boolean(isXyz || isLink);
+  const descriptionTextColorClass = isXyzOrLink || isFusion ? "text-white" : "text-black";
   return (
     <>
       {isPendulum && (

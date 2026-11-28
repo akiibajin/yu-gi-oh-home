@@ -1,4 +1,5 @@
 import type { LinkMarker } from "@/lib/types";
+import { DOMAttributes } from "react";
 
 const CARD_TEMPLATE_BASE_URL =
   "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/images/card-templates/";
@@ -15,10 +16,11 @@ interface RankCircleProps {
   linkMarkers: LinkMarker[];
   linkRating: number;
   option: "A" | "B" | "C";
+  handleClickStar: DOMAttributes<HTMLDivElement>["onClick"];
 }
 
 function RankCircle(props: RankCircleProps) {
-  const { linkMarkers, linkRating, option } = props;
+  const { linkMarkers, linkRating, option, handleClickStar } = props;
   const imgCircle = option === "A" ? optionA : option === "B" ? optionB : optionC;
   const active = new Set<LinkMarker>(linkMarkers ?? []);
   const value = linkRating;
@@ -58,7 +60,10 @@ function RankCircle(props: RankCircleProps) {
     },
   ];
   return (
-    <div className="relative z-4 flex items-center justify-center bg-transparent size-12 overflow-visible">
+    <div
+      className="relative z-10 flex items-center justify-center bg-transparent size-12 overflow-visible"
+      onClick={handleClickStar}
+    >
       <img
         src={imgCircle}
         alt={`Opción de rango ${option}`}

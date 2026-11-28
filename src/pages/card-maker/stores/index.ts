@@ -27,6 +27,7 @@ const initialCardCombined = {
   showDescription: true,
   showName: true,
   showNameBox: false,
+  isColorNameCustom: false,
   showStatsBox: true,
   pendulumDescription: "",
   description: "",

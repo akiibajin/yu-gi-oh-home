@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/warcraftcn/label";
 import { YUGIOH_DESCRIPTION_STATS_BOX_COLORS } from "@/lib/constants";
 import type { YugiohDescriptionStatsBoxColor } from "@/lib/types";
 import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import useFactionStore from "@/lib/faction-store";
+import { useFactionStore } from "@/lib/faction-store";
 
 const BOX_COLOR_LABELS: Partial<Record<YugiohDescriptionStatsBoxColor | "auto" | "void", string>> =
   {

@@ -17,7 +17,7 @@ import { YugiohCardDraft, YugiohCardType, YugiohSpellType, YugiohTrapType } from
 import { FC } from "react";
 import { SetDraftField } from "./types";
 import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import useFactionStore from "@/lib/faction-store";
+import { useFactionStore } from "@/lib/faction-store";
 
 const CARD_TYPE_LABELS: Record<YugiohCardType, string> = {
   Monster: "Monstruo",

@@ -38,6 +38,8 @@ export const useCardStore = () => {
     const displayKeys = [
       "showName",
       "showNameBox",
+      "isColorNameCustom",
+      "colorName",
       "showDescription",
       "showStatsBox",
       "template",

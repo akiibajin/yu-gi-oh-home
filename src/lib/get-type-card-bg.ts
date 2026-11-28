@@ -3,56 +3,59 @@ import type { YugiohCardType, YugiohDescriptionStatsBoxColor, YugiohMonsterType 
 export const CARD_TEMPLATES_BASE_URL =
   "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/images/card-templates/";
 
-const cardTemplate = (fileName: string) => `${CARD_TEMPLATES_BASE_URL}${fileName}`;
+export const CARD_TEMPLATES_PRIMARY_URL = "/primary/";
+
+const cardTemplate = (fileName: string) =>
+  `${CARD_TEMPLATES_BASE_URL}${CARD_TEMPLATES_PRIMARY_URL}${fileName}`;
 
 const normalDescription = cardTemplate("normal-description.webp");
-const normalBorder = cardTemplate("normal-border.webp");
+const normalBorder = cardTemplate("normal-template.webp");
 const normalStats = cardTemplate("stats-normal.webp");
 
 const effectDescription = cardTemplate("effect-description.webp");
-const effectBorder = cardTemplate("effect-border.webp");
+const effectBorder = cardTemplate("effect-template.webp");
 const effectStats = cardTemplate("stats-effect.webp");
 
 const ritualDescription = cardTemplate("ritual-description.webp");
-const ritualBorder = cardTemplate("ritual-border.webp");
+const ritualBorder = cardTemplate("ritual-template.webp");
 const ritualStats = cardTemplate("stats-ritual.webp");
 
 const fusionDescription = cardTemplate("fusion-description.webp");
-const fusionBorder = cardTemplate("fusion-border.webp");
+const fusionBorder = cardTemplate("fusion-template.webp");
 const fusionStats = cardTemplate("stats-fusion.webp");
 
 const synchroDescription = cardTemplate("synchro-description.webp");
-const synchroBorder = cardTemplate("synchro-border.webp");
+const synchroBorder = cardTemplate("synchro-template.webp");
 const synchroStats = cardTemplate("stats-synchro.webp");
 
 const xyzDescription = cardTemplate("xyz-description.webp");
-const xyzBorder = cardTemplate("xyz-border.webp");
+const xyzBorder = cardTemplate("xyz-template.webp");
 const xyzStats = cardTemplate("stats-xyz.webp");
 
 const linkDescription = cardTemplate("link-description.webp");
-const linkBorder = cardTemplate("link-border.webp");
+const linkBorder = cardTemplate("link-template.webp");
 const linkStats = cardTemplate("stats-link.webp");
 
 const spellDescription = cardTemplate("spell-description.webp");
-const spellBorder = cardTemplate("spell-border.webp");
+const spellBorder = cardTemplate("spell-template.webp");
 
 const trapDescription = cardTemplate("trap-description.webp");
-const trapBorder = cardTemplate("trap-border.webp");
+const trapBorder = cardTemplate("trap-template.webp");
 const trapStats = cardTemplate("stats-trap.webp");
 
 const fieldDescription = cardTemplate("field-description.webp");
-const fieldBorder = cardTemplate("field-border.webp");
+const fieldBorder = cardTemplate("field-template.webp");
 
 const tokenDescription = cardTemplate("token-description.webp");
-const tokenBorder = cardTemplate("token-border.webp");
+const tokenBorder = cardTemplate("token-template.webp");
 const tokenStats = cardTemplate("stats-token.webp");
 
-const pendulumEffectBorder = cardTemplate("effect-pendulum-border.webp");
-const pendulumNormalBorder = cardTemplate("normal-pendulum-border.webp");
-const fusionPendulumBorder = cardTemplate("fusion-pendulum-border.webp");
-const syncrhoPendulumBorder = cardTemplate("synchro-pendulum-border.webp");
-const xyzPendulumBorder = cardTemplate("xyz-pendulum-border.webp");
-const ritualPendulumBorder = cardTemplate("ritual-pendulum-border.webp");
+const pendulumEffectBorder = cardTemplate("effect-pendulum-template.webp");
+const pendulumNormalBorder = cardTemplate("normal-pendulum-template.webp");
+const fusionPendulumBorder = cardTemplate("fusion-pendulum-template.webp");
+const syncrhoPendulumBorder = cardTemplate("synchro-pendulum-template.webp");
+const xyzPendulumBorder = cardTemplate("xyz-pendulum-template.webp");
+const ritualPendulumBorder = cardTemplate("ritual-pendulum-template.webp");
 
 type BoxTextureColor = Exclude<YugiohDescriptionStatsBoxColor, "auto" | "void" | "void-inverse">;
 

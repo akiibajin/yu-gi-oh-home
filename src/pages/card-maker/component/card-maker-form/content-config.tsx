@@ -9,7 +9,7 @@ import { YugiohCardDraft, YugiohMonsterStats } from "@/lib/types";
 import { SetDraftField } from "./types";
 import { CardMakerDescriptionFields } from "./description-fields";
 import { splitPendulumDescription } from "@/lib/split-pendulum-description";
-import useFactionStore from "@/lib/faction-store";
+import { useFactionStore } from "@/lib/faction-store";
 
 interface ContentConfigProps {
   draft: Partial<YugiohCardDraft>;
@@ -46,14 +46,16 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
   };
   return (
     <div>
-      <Checkbox
-        faction={faction}
-        id="cm-show-name"
-        checked={draft.showName ?? true}
-        onCheckedChange={(checked: boolean) => setDraftField("showName", checked)}
-      >
-        Nombre
-      </Checkbox>
+      {draft.template === "primary" && (
+        <Checkbox
+          faction={faction}
+          id="cm-show-name"
+          checked={draft.showName ?? true}
+          onCheckedChange={(checked: boolean) => setDraftField("showName", checked)}
+        >
+          Nombre
+        </Checkbox>
+      )}
       <Input
         id="cm-name"
         className="w-full md:w-auto ml-2"
@@ -61,6 +63,20 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
         onInput={(e) => setDraftField("name", e.currentTarget.value)}
         placeholder="Dark Magician"
       />
+      <Checkbox
+        faction={faction}
+        checked={draft.isColorNameCustom}
+        onCheckedChange={(checked: boolean) => setDraftField("isColorNameCustom", checked)}
+      >
+        Color de Nombre Automatico?
+      </Checkbox>
+      {!draft.isColorNameCustom && (
+        <Input
+          type="color"
+          value={draft.colorName}
+          onInput={(e) => setDraftField("colorName", e.currentTarget.value)}
+        />
+      )}
       {isMonster && (
         <CardMakerMonsterOptions
           isLink={isLink}

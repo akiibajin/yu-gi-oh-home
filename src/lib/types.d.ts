@@ -99,6 +99,8 @@ export interface YugiohMonsterStats {
 
 export interface YugiohCardDraft {
   name: string;
+  colorName: string;
+  isColorNameCustom: boolean;
   cardType: YugiohCardType;
   iconProfile?: MonsterTypeIconProfile;
   showDescription?: boolean;
