@@ -1,5 +1,6 @@
+import { Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/warcraftcn/label";
+
 
 export function CardMakerPendulumEffect(props: {
   value: string;

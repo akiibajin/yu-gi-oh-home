@@ -1,8 +1,6 @@
+import { CARD_TEMPLATE_BASE_URL } from "@/lib/constants";
 import type { LinkMarker } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const CARD_TEMPLATE_BASE_URL =
-  "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/images/card-templates/";
 
 const cardTemplate = (fileName: string) => `${CARD_TEMPLATE_BASE_URL}${fileName}`;
 
@@ -12,10 +10,11 @@ interface RankImageProps {
   linkMarkers: LinkMarker[];
   linkRating: number;
   option: "A" | "B" | "C";
+  className?: string;
 }
 
 function RankImage(props: RankImageProps) {
-  const { linkMarkers, option } = props;
+  const { linkMarkers, option, className } = props;
   const active = new Set<LinkMarker>(linkMarkers ?? []);
 
   const arrows: { marker: LinkMarker; className: string }[] = [
@@ -75,7 +74,7 @@ function RankImage(props: RankImageProps) {
   ];
   const activeArrows = arrows.filter((a) => active.has(a.marker));
   return (
-    <div className="absolute z-10 top-0 left-0 flex items-center justify-center bg-transparent size-full">
+    <div className={cn("absolute z-10 top-0 left-0 flex items-center justify-center bg-transparent size-full", className)}>
       {activeArrows.map((a) => (
         <img
           key={a.marker}

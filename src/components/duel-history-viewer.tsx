@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/warcraftcn/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
 import { getDuelHistory, getLobbyPlayers, type DuelHistory, type LobbyPlayer } from "@/lib/lobby";
 import { HistoryIcon, TrophyIcon, ClockIcon, RefreshCwIcon } from "lucide-react";
+import { Card, CardBody, CardHeader, CardTitle } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 
 interface DuelHistoryViewerProps {
   lobbyId: string;
@@ -56,29 +56,29 @@ export function DuelHistoryViewer({ lobbyId, showRefresh = true }: DuelHistoryVi
   if (loading) {
     return (
       <Card>
-        <CardContent className="p-4 md:p-6">
-          <CardHeader className="px-0 pt-0 pb-4">
-            <div className="flex items-center gap-3">
-              <HistoryIcon className="w-5 h-5 text-amber-400" />
-              <CardTitle className="text-lg">Duel History</CardTitle>
-            </div>
-          </CardHeader>
+        <CardHeader className="px-0 pt-0 pb-4">
+          <div className="flex items-center gap-3">
+            <HistoryIcon className="w-5 h-5 text-amber-400" />
+            <CardTitle className="text-lg">Duel History</CardTitle>
+          </div>
+        </CardHeader>
+        <CardBody className="p-4 md:p-6">
           <p className="text-sm text-amber-200/70">Loading history...</p>
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
 
   return (
     <Card>
-      <CardContent className="p-4 md:p-6">
+      <CardBody className="p-4 md:p-6">
         <CardHeader className="px-0 pt-0 pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <HistoryIcon className="w-5 h-5 text-amber-400" />
               <CardTitle className="text-lg">Duel History</CardTitle>
               {history.length > 0 && (
-                <Badge variant="secondary" size="sm">
+                <Badge>
                   {history.length} {history.length === 1 ? "Game" : "Games"}
                 </Badge>
               )}
@@ -108,7 +108,7 @@ export function DuelHistoryViewer({ lobbyId, showRefresh = true }: DuelHistoryVi
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary" size="sm">
+                      <Badge>
                         Game {game.game_number}
                       </Badge>
                       <span className="text-xs text-amber-200/70">
@@ -153,7 +153,7 @@ export function DuelHistoryViewer({ lobbyId, showRefresh = true }: DuelHistoryVi
             })}
           </div>
         )}
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

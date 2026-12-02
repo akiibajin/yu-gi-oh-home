@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Button } from "@/components/ui/button";
 import { RotateCcwIcon, XIcon } from "lucide-react";
 import { canInvokeTauri } from "@/lib/tauri/can-invoke-tauri";
+import { Button } from "./ui/button";
 
 interface UpdateInfo {
   version: string;
@@ -75,7 +75,6 @@ export default function UpdateNotification() {
 
         <div className="flex justify-end gap-2">
           <Button
-            variant="outline"
             size="sm"
             disabled={installing}
             onClick={() => setDismissed(true)}

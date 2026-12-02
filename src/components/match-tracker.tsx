@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
 import {
   Select,
   SelectContent,
@@ -9,6 +7,8 @@ import {
 } from "@/components/ui/select";
 import { resetMatch, updateMatchFormat, type Lobby, type LobbyPlayer } from "@/lib/lobby";
 import { TrophyIcon } from "lucide-react";
+import { Card, CardBody, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
 
 interface MatchTrackerProps {
   lobby: Lobby;
@@ -40,7 +40,7 @@ export function MatchTracker({ lobby, players, isHost = false, onUpdate }: Match
 
   return (
     <Card>
-      <CardContent className="p-4 md:p-6">
+      <CardBody className="p-4 md:p-6">
         <CardHeader className="px-0 pt-0 pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -60,7 +60,6 @@ export function MatchTracker({ lobby, players, isHost = false, onUpdate }: Match
                   </SelectContent>
                 </Select>
                 <Button
-                  variant="frame"
                   onClick={handleResetMatch}
                   className="h-8 text-xs"
                   type="button"
@@ -109,7 +108,7 @@ export function MatchTracker({ lobby, players, isHost = false, onUpdate }: Match
             </div>
           )}
         </div>
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

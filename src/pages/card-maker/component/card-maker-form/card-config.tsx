@@ -1,12 +1,4 @@
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/warcraftcn/label";
-import {
   SPELL_ICONS,
   SPELL_TYPES,
   TRAP_ICONS,
@@ -16,8 +8,9 @@ import {
 import { YugiohCardDraft, YugiohCardType, YugiohSpellType, YugiohTrapType } from "@/lib/types";
 import { FC } from "react";
 import { SetDraftField } from "./types";
-import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import { useFactionStore } from "@/lib/faction-store";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const CARD_TYPE_LABELS: Record<YugiohCardType, string> = {
   Monster: "Monstruo",
@@ -46,42 +39,34 @@ interface CardConfigProps {
 
 const CardConfig: FC<CardConfigProps> = (props) => {
   const { draft, setDraftField } = props;
-  const faction = useFactionStore().faction;
   const isMonster = draft.cardType === "Monster";
   const isFieldSpell = draft.cardType === "Field";
   const isSecondaryTemplate = draft.template === "secondary";
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-4">
       <Checkbox
-        faction={faction}
+        label="Plantilla alternativa"
         id="cm-secondary-template"
         checked={draft.template === "secondary"}
         onCheckedChange={(checked: boolean) =>
           setDraftField("template", checked ? "secondary" : "primary")
         }
-      >
-        Plantilla alternativa
-      </Checkbox>
+      />
       {!isSecondaryTemplate && (
         <Checkbox
-          faction={faction}
+          label="Mostrar cuadro en el nombre"
           id="cm-show-name-box"
           checked={draft.showNameBox ?? false}
           onCheckedChange={(checked: boolean) => setDraftField("showNameBox", checked)}
-        >
-          {" "}
-          Mostrar cuadro en el nombre
-        </Checkbox>
+          />
       )}
       {!isSecondaryTemplate && (
         <Checkbox
-          faction={faction}
+          label="Mostar cuadro de stats?"
           id="cm-show-stats-box"
           checked={draft.showStatsBox ?? true}
           onCheckedChange={(checked: boolean) => setDraftField("showStatsBox", checked)}
-        >
-          Mostar cuadro de stats?
-        </Checkbox>
+          />
       )}
       <div className="space-y-2 min-w-0">
         <Label className="text-sm font-medium" htmlFor="cm-card-type">
@@ -91,7 +76,7 @@ const CardConfig: FC<CardConfigProps> = (props) => {
           value={draft.cardType}
           onValueChange={(value: string) => setDraftField("cardType", value as YugiohCardType)}
         >
-          <SelectTrigger id="cm-card-type">
+          <SelectTrigger id="cm-card-type" className="w-auto">
             <SelectValue placeholder="Tipo" />
           </SelectTrigger>
           <SelectContent>
@@ -117,20 +102,22 @@ const CardConfig: FC<CardConfigProps> = (props) => {
               )
             }
           >
-            <SelectTrigger id="cm-spell-trap-type" className="w-full">
-              <SelectValue placeholder="Selecciona tipo de Magia/Trampa" />
+            <SelectTrigger id="cm-spell-trap-type" className="w-auto">
+              <SelectValue className="flex gap-4 items-center" placeholder="Selecciona tipo de Magia/Trampa" />
             </SelectTrigger>
             <SelectContent>
               {draft.cardType === "Spell"
                 ? SPELL_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
+                  <SelectItem key={t} value={t}>
+                    <div className="flex gap-2 items center">
                       <img
                         src={SPELL_ICONS[t]}
                         alt={SPELL_TYPE_LABELS[t] ?? t}
                         className="size-4"
                       />
                       {SPELL_TYPE_LABELS[t] ?? t}
-                    </SelectItem>
+                    </div>
+                  </SelectItem>
                   ))
                 : TRAP_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>

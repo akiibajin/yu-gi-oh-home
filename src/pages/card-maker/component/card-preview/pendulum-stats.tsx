@@ -1,7 +1,5 @@
+import { CARD_TEMPLATE_BASE_URL } from "@/lib/constants";
 import type { CSSProperties } from "react";
-
-const CARD_TEMPLATE_BASE_URL =
-  "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/images/card-templates/";
 
 const cardTemplate = (fileName: string) => `${CARD_TEMPLATE_BASE_URL}${fileName}`;
 

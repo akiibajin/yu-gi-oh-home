@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
 import { fetchYgoprodeckCardInfo, type YgoprodeckCard } from "@/lib/tauri/ygoprodeck";
 import { fetchWikiCardData, fetchSpanishNameAndLore, type WikiCardData } from "@/lib/tauri/fandom";
 import { downloadImageBlob } from "@/lib/tauri/download-image";
@@ -17,6 +15,8 @@ import type {
   YugiohTrapType,
   LinkMarker,
 } from "@/lib/types";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 const MAX_RESULTS = 8;
 
@@ -460,7 +460,7 @@ export function CardSearcherForm() {
       <CardHeader>
         <CardTitle>Buscar carta</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4 pl-6 pr-10 pb-6">
+      <CardBody className="space-y-4 pl-6 pr-10 pb-6">
         <div ref={containerRef} className="relative">
           <div className="flex gap-2">
             <Input
@@ -663,7 +663,6 @@ export function CardSearcherForm() {
                 <div className="flex gap-1">
                   <Button
                     type="button"
-                    variant="frame"
                     onClick={() => setUseAnimeEffect(false)}
                     className={!useAnimeEffect ? "bg-accent/50" : ""}
                   >
@@ -671,7 +670,6 @@ export function CardSearcherForm() {
                   </Button>
                   <Button
                     type="button"
-                    variant="frame"
                     onClick={() => setUseAnimeEffect(true)}
                     className={useAnimeEffect ? "bg-accent/50" : ""}
                   >
@@ -685,7 +683,7 @@ export function CardSearcherForm() {
             </div>
           ) : null}
         </div>
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

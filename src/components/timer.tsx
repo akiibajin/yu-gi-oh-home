@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
 import { startTimer, pauseTimer, resetTimer, getLobby, type Lobby } from "@/lib/lobby";
 import { ClockIcon, PlayIcon, PauseIcon, RotateCcwIcon } from "lucide-react";
+import { Card, CardBody, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
 
 interface TimerProps {
   lobbyId: string;
@@ -78,14 +78,13 @@ export function Timer({ lobbyId, lobby, onLobbyUpdate }: TimerProps) {
 
   return (
     <Card>
-      <CardContent className="p-4 md:p-6">
-        <CardHeader className="px-0 pt-0 pb-4">
-          <div className="flex items-center gap-3">
-            <ClockIcon className="w-5 h-5 text-amber-400" />
-            <CardTitle className="text-lg">Duel Timer</CardTitle>
-          </div>
-        </CardHeader>
-
+      <CardHeader className="px-0 pt-0 pb-4">
+        <div className="flex items-center gap-3">
+          <ClockIcon className="w-5 h-5 text-amber-400" />
+          <CardTitle className="text-lg">Duel Timer</CardTitle>
+        </div>
+      </CardHeader>
+      <CardBody className="p-4 md:p-6">
         <div className="mb-4 p-6 bg-slate-950/50 border border-slate-800 rounded-lg text-center">
           <p className="text-4xl md:text-5xl font-bold font-mono text-amber-100">
             {formatTime(displaySeconds)}
@@ -124,7 +123,7 @@ export function Timer({ lobbyId, lobby, onLobbyUpdate }: TimerProps) {
             Reset
           </Button>
         </div>
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

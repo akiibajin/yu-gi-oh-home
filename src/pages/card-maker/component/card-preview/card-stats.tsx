@@ -23,7 +23,8 @@ const CardStats: FC<CardStatsProps> = (props) => {
   const isLink = isMonster && (draft.monsterType?.includes("Link") ?? false);
   const isXyzOrLink = Boolean(isXyz || isLink);
   const isFusion = isMonster && (draft.monsterType?.includes("Fusion") ?? false);
-  const [overrideColor, setOverrideColor] = useState("");
+  const [overrideAtkColor, setOverrideAtkColor] = useState("");
+  const [overrideDefColor, setOverrideDefColor] = useState("");
   const colorStats = useMemo(() => {
     if (isXyzOrLink || isFusion) return "text-white";
     return "text-black";
@@ -32,14 +33,23 @@ const CardStats: FC<CardStatsProps> = (props) => {
     ? getMonsterTypeIcon(draft.attribute === "DIVINE" ? "dark" : draft.iconProfile, draft.subType)
     : "";
   const iconFallback = SPELL_ICONS.Normal;
-  const toggleColorStats = () => {
-    setOverrideColor((prev) =>
+  const toggleAtkColorStats = () => {
+    setOverrideAtkColor((prev) =>
       !!prev ? "" : colorStats === "text-white" ? "text-black" : "text-white",
     );
   };
+  const toggleDefColorStats = () => {
+    setOverrideDefColor((prev) =>
+      !!prev ? "" : colorStats === "text-white" ? "text-black" : "text-white",
+    );
+  };
+  const getShadowClass = (overrideColor: string) => {
+    if (!resolvedOverframeImgUrl) return "";
+    const effectiveColor = overrideColor || colorStats;
+    return effectiveColor === "text-white" ? "text-shadow-outline" : "text-shadow-outline-inverse";
+  };
   return isMonster ? (
     <div
-      onClick={toggleColorStats}
       className={cn(
         "absolute top-3.25 left-0 w-full flex h-12",
         isLink ? "justify-start pl-1" : "justify-between",
@@ -70,19 +80,11 @@ const CardStats: FC<CardStatsProps> = (props) => {
           />
         )}
         <span
+          onClick={toggleAtkColorStats}
           className={cn(
-            "relative z-10 w-26 -top-1.5 h-full max-h-9 text-5xl tracking-tighter text-center",
-            colorStats,
-            overrideColor,
-            resolvedOverframeImgUrl
-              ? !overrideColor
-                ? colorStats === "text-white"
-                  ? "text-shadow-outline"
-                  : "text-shadow-outline-inverse"
-                : overrideColor === "text-white"
-                  ? "text-shadow-outline"
-                  : "text-shadow-outline-inverse"
-              : "",
+            "relative z-10 w-26 -top-1.5 h-full max-h-9 text-5xl tracking-tighter text-center cursor-pointer",
+            overrideAtkColor || colorStats,
+            getShadowClass(overrideAtkColor),
           )}
         >
           {draft.stats!.atk}
@@ -96,19 +98,11 @@ const CardStats: FC<CardStatsProps> = (props) => {
         )}
       >
         <span
+          onClick={toggleDefColorStats}
           className={cn(
-            "relative z-4 w-26 -top-1.5 h-full max-h-9 text-5xl tracking-tighter text-center",
-            colorStats,
-            overrideColor,
-            resolvedOverframeImgUrl
-              ? !overrideColor
-                ? colorStats === "text-white"
-                  ? "text-shadow-outline"
-                  : "text-shadow-outline-inverse"
-                : overrideColor === "text-white"
-                  ? "text-shadow-outline"
-                  : "text-shadow-outline-inverse"
-              : "",
+            "relative z-4 w-26 -top-1.5 h-full max-h-9 text-5xl tracking-tighter text-center cursor-pointer",
+            overrideDefColor || colorStats,
+            getShadowClass(overrideDefColor),
             isLink && "opacity-0",
           )}
         >

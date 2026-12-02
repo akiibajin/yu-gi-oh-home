@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "framework": "vite",
+  "typescript": true,
+  "outputDir": "src/components/ui",
+  "cssVariables": true
+}

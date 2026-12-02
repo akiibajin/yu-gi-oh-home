@@ -5,16 +5,10 @@ import { exportPreview } from "@/lib/export-card";
 import { CardMakerFormActions } from "./card-maker-form/form-actions";
 import { CardMakerImageFields } from "./card-maker-form/image-fields";
 import type { SetDraftField } from "./card-maker-form/types";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/warcraftcn/card";
-import { Button } from "@/components/ui/warcraftcn/button";
 import CardConfig from "./card-maker-form/card-config";
 import ContentConfig from "./card-maker-form/content-config";
+import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export type CardMakerFormExportOptions = {
   id: string;
@@ -96,22 +90,27 @@ export function CardMakerForm(
   };
   const CurrentConfig = configElements?.[currentTab] ?? configElements["card-config"];
   return (
-    <Card className="w-full flex flex-col flex-1 lg:px-15! min-w-0">
+    <Card hoverable className="w-full panel-glass flex flex-col max-h-[calc(100%-4rem)] flex-1 min-w-0">
       <CardHeader>
         <CardTitle className="text-xs sm:text-sm 2xl:text-base">
           Configuraciones de la carta
         </CardTitle>
-        <div className="flex gap-2 flex-nowrap overflow-auto">
-          {TABS.map((tab) => (
-            <Button className="p-1" onClick={() => setCurrentTab(tab.name)} key={tab.name}>
-              {tab.label}
-            </Button>
-          ))}
-        </div>
+        <Tabs
+          value={currentTab}
+          onValueChange={(value) => setCurrentTab(value as typeof currentTab)}
+        >
+          <TabsList variant="pill" className="max-w-full overflow-auto">
+            {TABS.map((tab) => (
+              <TabsTrigger key={tab.name} value={tab.name} variant="pill">
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </CardHeader>
-      <CardContent className="space-y-2 min-w-0 overflow-auto **:data-[slot=select-trigger]:max-w-full **:data-[slot=select-trigger]:min-w-0 [&_input]:max-w-full [&_textarea]:max-w-full max-h-[30dvh] md:flex-1 lg:max-h-full">
+      <CardBody className="min-w-0 overflow-auto max-h-[30dvh] md:flex-1 lg:max-h-full">
         <CurrentConfig draft={draft} setStatsField={setStatsField} setDraftField={setDraftField} />
-      </CardContent>
+      </CardBody>
       <CardFooter className="justify-end">
         <CardMakerFormActions
           onReset={onReset ?? resetCard}

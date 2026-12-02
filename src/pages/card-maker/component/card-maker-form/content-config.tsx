@@ -1,6 +1,3 @@
-import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import { Input } from "@/components/ui/warcraftcn/input";
-import { Label } from "@/components/ui/warcraftcn/label";
 import type { FC } from "react";
 import { CardMakerMonsterOptions } from "./monster-options";
 import { CardMakerLinkMarkers } from "./link-markers";
@@ -9,7 +6,8 @@ import { YugiohCardDraft, YugiohMonsterStats } from "@/lib/types";
 import { SetDraftField } from "./types";
 import { CardMakerDescriptionFields } from "./description-fields";
 import { splitPendulumDescription } from "@/lib/split-pendulum-description";
-import { useFactionStore } from "@/lib/faction-store";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input, Label } from "@/components/ui/input";
 
 interface ContentConfigProps {
   draft: Partial<YugiohCardDraft>;
@@ -19,7 +17,6 @@ interface ContentConfigProps {
 
 const ContentConfig: FC<ContentConfigProps> = (props) => {
   const { draft, setDraftField, setStatsField } = props;
-  const faction = useFactionStore().faction;
   const isMonster = draft.cardType === "Monster";
   const isPendulum = isMonster && (draft.monsterType?.includes("Pendulum") ?? false);
   const isLink = isMonster && (draft.monsterType?.includes("Link") ?? false);
@@ -46,15 +43,14 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
   };
   return (
     <div>
+      <div className="flex gap-4 flex-wrap items-center">
       {draft.template === "primary" && (
         <Checkbox
-          faction={faction}
           id="cm-show-name"
           checked={draft.showName ?? true}
           onCheckedChange={(checked: boolean) => setDraftField("showName", checked)}
-        >
-          Nombre
-        </Checkbox>
+          label="Nombre"
+          />
       )}
       <Input
         id="cm-name"
@@ -64,19 +60,22 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
         placeholder="Dark Magician"
       />
       <Checkbox
-        faction={faction}
         checked={draft.isColorNameCustom}
-        onCheckedChange={(checked: boolean) => setDraftField("isColorNameCustom", checked)}
-      >
-        Color de Nombre Automatico?
-      </Checkbox>
-      {!draft.isColorNameCustom && (
-        <Input
+          onCheckedChange={(checked: boolean) => setDraftField("isColorNameCustom", checked)}
+          label="Color de Nombre Automatico?"
+        />
+        {!draft.isColorNameCustom && (
+          <>
+            <Input
+              id="color-name"
           type="color"
           value={draft.colorName}
           onInput={(e) => setDraftField("colorName", e.currentTarget.value)}
-        />
-      )}
+            />
+            <Label htmlFor="color-name">Color del Nombre ({draft.colorName})</Label>
+          </>
+        )}
+        </div>
       {isMonster && (
         <CardMakerMonsterOptions
           isLink={isLink}

@@ -2,9 +2,7 @@ import { cn } from "@/lib/utils";
 import RankCircle from "./rank-circle";
 import type { LinkMarker } from "@/lib/types";
 import { DOMAttributes, useState } from "react";
-
-const CARD_TEMPLATE_BASE_URL =
-  "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/images/card-templates/";
+import { CARD_TEMPLATE_BASE_URL } from "@/lib/constants";
 
 const cardTemplate = (fileName: string) => `${CARD_TEMPLATE_BASE_URL}${fileName}`;
 

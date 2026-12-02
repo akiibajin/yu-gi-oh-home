@@ -1,6 +1,9 @@
-import changeLpUrl from "../assets/media/change-lp.mpeg";
-import loseDuelUrl from "../assets/media/lose the duel.mpeg";
-import beginDuel from "../assets/media/begin the duel.mpeg";
+const MEDIA_BASE_URL =
+  "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/media/";
+
+const changeLpUrl = `${MEDIA_BASE_URL}change-lp.mpeg`;
+const loseDuelUrl = `${MEDIA_BASE_URL}lose%20the%20duel.mpeg`;
+const beginDuel = `${MEDIA_BASE_URL}begin%20the%20duel.mpeg`;
 
 let changeLpAudio: HTMLAudioElement | null = null;
 let loseDuelAudio: HTMLAudioElement | null = null;

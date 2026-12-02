@@ -15,18 +15,9 @@ import useCardStore from "@/pages/card-maker/state";
 import type { SetDraftField } from "./types";
 import { clampInt } from "./utils";
 import { InputEvent } from "react";
-import { Label } from "@/components/ui/warcraftcn/label";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/warcraftcn/dropdown-menu";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Input } from "@/components/ui/warcraftcn/input";
-import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import { useFactionStore } from "@/lib/faction-store";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input, Label } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const ATTRIBUTE_LABELS: Record<YugiohCardAttribute, string> = {
   DARK: "OSCURIDAD",
@@ -103,7 +94,6 @@ export function CardMakerMonsterOptions(props: {
   const { draft, isPendulum, isLink, setDraftField, setStatsField } = props;
   const card = useCardStore().card;
   const setCard = useCardStore().setCard;
-  const faction = useFactionStore().faction;
   const isLinkOrXyz = ["Xyz", "Link", "Pendulum Xyz"].includes(card.monsterType ?? "Effect");
 
   const handleInput = (e: InputEvent<HTMLInputElement>) => {
@@ -120,82 +110,86 @@ export function CardMakerMonsterOptions(props: {
   return (
     <fieldset className="space-y-4">
       <legend className="px-1 text-sm font-medium">Opciones de monstruo</legend>
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 *:min-w-0">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 *:min-w-0 place-items-center">
         {!isLinkOrXyz && (
           <Checkbox
-            faction={faction}
             id="cm-is-tuner"
             checked={draft.isTuner}
             onCheckedChange={(checked: boolean) => setDraftField("isTuner", checked)}
-          >
-            ¿Es Cantante?
-          </Checkbox>
+            label="¿Es Cantante?"
+            />
         )}
-        <div className="space-y-2 min-w-0 flex flex-col gap-1">
+        <div className="space-y-2 min-w-0 flex flex-col w-full gap-1">
           <Label className="text-sm font-medium" htmlFor="cm-attribute">
             Atributo
           </Label>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild id="cm-attribute" className="w-full">
-              <Button className="p-2 text-sm! w-min">atributo</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuLabel>{card.attribute}</DropdownMenuLabel>
+          <Select
+            value={card.attribute}
+            onValueChange={(value: string) =>
+              setCard({ ...card, attribute: value as YugiohCardAttribute })
+            }
+          >
+            <SelectTrigger id="cm-attribute" className="w-full">
+              <SelectValue placeholder="Atributo" />
+            </SelectTrigger>
+            <SelectContent>
               {YUGIOH_ATTRIBUTES.map((a) => (
-                <DropdownMenuItem
-                  key={a.title}
-                  onClick={() => setCard({ ...card, attribute: a.title })}
-                >
+                <SelectItem key={a.title} value={a.title}>
+                  <div className="flex gap-2 items-center">
                   <img className="size-4" src={a.img} alt={a.title} />
-                  {ATTRIBUTE_LABELS[a.title] ?? a.title}
-                </DropdownMenuItem>
+                    {ATTRIBUTE_LABELS[a.title] ?? a.title}
+                  </div>
+                </SelectItem>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </SelectContent>
+          </Select>
         </div>
-        <div className="space-y-2 min-w-0 flex flex-col">
+        <div className="space-y-2 min-w-0 flex w-full flex-col">
           <Label className="text-sm font-medium truncate" htmlFor="cm-monster-type">
             Tipo de carta monstruo
           </Label>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild id="cm-monster-type" className="w-full">
-              <Button className="p-2 w-min" type="button">
-                Tipo de Carta
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="overflow-auto max-h-120">
-              <DropdownMenuLabel>{card.monsterType}</DropdownMenuLabel>
+          <Select
+            value={card.monsterType ?? ""}
+            onValueChange={(value: string) =>
+              setCard({ ...card, monsterType: value as YugiohMonsterType })
+            }
+          >
+            <SelectTrigger id="cm-monster-type" className="w-full">
+              <SelectValue placeholder="Tipo de Carta" />
+            </SelectTrigger>
+            <SelectContent>
               {YUGIOH_MONSTER_TYPES.map((t) => (
-                <DropdownMenuItem key={t} onClick={() => setCard({ ...card, monsterType: t })}>
+                <SelectItem key={t} value={t}>
                   {MONSTER_TYPE_LABELS[t] ?? t}
-                </DropdownMenuItem>
+                </SelectItem>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </SelectContent>
+          </Select>
         </div>
-        <div className="space-y-2 min-w-0 flex flex-col">
+        <div className="space-y-2 min-w-0 w-full flex flex-col">
           <Label className="text-sm font-medium truncate" htmlFor="cm-sub-type">
             Tipo de Monstruo
           </Label>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild id="cm-sub-type" className="w-full">
-              <Button type="button" className="p-2 w-min truncate">
-                tipo de monstruo
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="max-h-120 overflow-auto">
-              <DropdownMenuLabel>{draft.subType}</DropdownMenuLabel>
+          <Select
+            value={draft.subType ?? ""}
+            onValueChange={(value: string) =>
+              setCard({ ...draft, subType: value as MonsterType })
+            }
+          >
+            <SelectTrigger id="cm-sub-type" className="w-full truncate">
+              <SelectValue placeholder="Tipo de monstruo" />
+            </SelectTrigger>
+            <SelectContent className="max-h-50 overflow-auto">
               {getMonsterTypesForProfile(draft.iconProfile).map((a) => (
-                <DropdownMenuItem
-                  key={a.title}
-                  onClick={() => setCard({ ...draft, subType: a.title })}
-                >
+                <SelectItem key={a.title} value={a.title}>
+                  <div className="flex gap-2 items-center">
                   <img className="size-4" src={a.img} alt={a.title} />
-                  {SUBTYPE_LABELS[a.title] ?? a.title}
-                </DropdownMenuItem>
+                    {SUBTYPE_LABELS[a.title] ?? a.title}
+                  </div>
+                </SelectItem>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 2xl:grid-cols-4 *:min-w-0">

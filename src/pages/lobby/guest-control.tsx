@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Skeleton } from "@/components/ui/warcraftcn/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getLobbyPlayers,
   updatePlayerLifePoints,
@@ -18,12 +17,12 @@ import {
 import { initDuelSfx, playLifePointsChangeSfx } from "@/lib/sfx";
 import { Timer } from "@/components/timer";
 import { MatchTracker } from "@/components/match-tracker";
-// import { DiceRoller } from "@/components/dice-roller";
 import { TrophyIcon, XCircleIcon } from "lucide-react";
 import { AvatarSelector } from "@/components/avatar-selector";
 import { Input } from "@/components/ui/input";
 import { LIFE_POINTS_KEYS, LIFE_POINTS_MODIFERS } from "./utils/constants";
 import { LobbyPlayerCard } from "@/components/lobby-player-card";
+import { SkeletonCard } from "@/components/ui/skeleton";
 
 export default function GuestControl() {
   const params = useParams();
@@ -297,7 +296,7 @@ export default function GuestControl() {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
         <div className="text-center space-y-4">
-          <Skeleton className="w-64 h-64 mx-auto" />
+          <SkeletonCard className="w-64 h-64 mx-auto" />
           <p className="text-lg text-amber-100">Cargando datos del jugador...</p>
         </div>
       </div>
@@ -307,7 +306,7 @@ export default function GuestControl() {
   return (
     <div className="md:p-6 space-y-6 max-w-2xl mx-auto pb-[env(safe-area-inset-bottom)]">
       <Card className="h-[90vh]">
-        <CardContent className="px-0 h-full justify-center flex flex-col items-center py-4 md:p-8">
+        <CardBody className="px-0 h-full justify-center flex flex-col items-center py-4 md:p-8">
           <LobbyPlayerCard player={player} withCard={false} maxLifePoints={8000} quitDisabled />
           <div className="space-y-6 mt-5">
             <div className="flex flex-nowrap gap-1 items-center">
@@ -357,7 +356,7 @@ export default function GuestControl() {
               ))}
             </div>
           </div>
-        </CardContent>
+        </CardBody>
       </Card>
       <div className="grid grid-cols-1 gap-6">
         <Timer lobbyId={lobbyId} lobby={lobby} onLobbyUpdate={setLobby} />
@@ -366,13 +365,13 @@ export default function GuestControl() {
 
       {(lobby?.best_of ?? 1) > 1 && (
         <Card>
-          <CardContent className="p-4 md:p-6">
-            <CardHeader className="px-0 pt-0 pb-4">
-              <div className="flex items-center gap-3">
-                <TrophyIcon className="w-5 h-5 text-amber-400" />
-                <CardTitle className="text-lg">Reportar resultado del duelo</CardTitle>
-              </div>
-            </CardHeader>
+          <CardHeader className="px-0 pt-0 pb-4">
+            <div className="flex items-center gap-3">
+              <TrophyIcon className="w-5 h-5 text-amber-400" />
+              <CardTitle className="text-lg">Reportar resultado del duelo</CardTitle>
+            </div>
+          </CardHeader>
+          <CardBody className="p-4 md:p-6">
             <p className="text-sm text-amber-200/70 mb-4">Indica quién ganó este duelo:</p>
             {!canReportResult ? (
               <p className="text-sm text-amber-200/70 mb-4">
@@ -381,7 +380,7 @@ export default function GuestControl() {
             ) : null}
             <div className="grid grid-cols-2 gap-3">
               <Button
-                variant="default"
+                variant="primary"
                 onClick={() => recordWin(true)}
                 disabled={!canReportResult}
                 className="h-16 flex flex-col gap-1"
@@ -390,7 +389,7 @@ export default function GuestControl() {
                 <span>Gané</span>
               </Button>
               <Button
-                variant="frame"
+                variant="secondary"
                 onClick={() => recordWin(false)}
                 disabled={!canReportResult}
                 className="h-16 flex flex-col gap-1"
@@ -399,21 +398,18 @@ export default function GuestControl() {
                 <span>Perdí</span>
               </Button>
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
       )}
-
-      {/*<DiceRoller lobbyId={lobbyId} playerId={player.id} playerName={player.player_name} />*/}
       <Card>
-        <CardContent className="p-4 md:p-6">
-          <CardHeader className="px-0 pt-0 pb-4">
-            <CardTitle className="text-lg">Cambiar avatar</CardTitle>
-          </CardHeader>
+        <CardHeader className="px-0 pt-0 pb-4">
+          <CardTitle className="text-lg">Cambiar avatar</CardTitle>
+        </CardHeader>
+        <CardBody className="p-4 md:p-6">
           <AvatarSelector selectedAvatar={player.player_name} onSelectAvatar={onChangeAvatar} />
-        </CardContent>
+        </CardBody>
       </Card>
       <Button
-        variant="frame"
         onClick={quitServer}
         disabled={quitting}
         className="w-auto mx-auto py-2 px-3"

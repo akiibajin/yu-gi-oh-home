@@ -2,14 +2,6 @@ import { CardMakerForm } from "@/pages/card-maker/component/card-maker-form";
 import { CardPreviewWrapper } from "@/pages/card-maker/component/card-preview/card-preview-wrapper";
 import { DeckImporterForm } from "@/pages/card-maker/component/deck-importer-form";
 import { CardSearcherForm } from "@/pages/card-maker/component/card-searcher-form";
-import { Button } from "@/components/ui/warcraftcn/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/warcraftcn/card";
 import { useEffect, useState } from "react";
 import type { YugiohCardDraft } from "@/lib/types";
 import useCardStore from "@/pages/card-maker/state";
@@ -18,7 +10,10 @@ import type { CardMakerFormExportOptions } from "@/pages/card-maker/component/ca
 import { openPath } from "@tauri-apps/plugin-opener";
 import { getCardMakerImagesDir } from "@/lib/tauri/card-maker-images";
 import { preloadCardMakerTemplateImages } from "@/pages/card-maker/preload-card-templates";
-import { Skeleton } from "@/components/ui/warcraftcn/skeleton";
+import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { SkeletonCard, SkeletonText } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 function CardMakerView() {
   const [tab, setTab] = useState<"maker" | "deck" | "search">("maker");
@@ -141,7 +136,7 @@ function CardMakerView() {
               <CardHeader>
                 <CardTitle>Cartas importadas</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardBody>
                 <div className="text-xs flex-1 max-h-[30dvh] overflow-auto flex flex-col gap-4">
                   {cards.map((c) => {
                     const cardId = getImportedCardId(c);
@@ -165,45 +160,34 @@ function CardMakerView() {
                 <CardFooter className="flex justify-end">
                   <Button
                     type="button"
-                    variant="frame"
                     className="px-3 py-2"
                     onClick={() => void onOpenImportedCardsFolder()}
                   >
                     Abrir carpeta
                   </Button>
                 </CardFooter>
-              </CardContent>
+              </CardBody>
             </Card>
           ) : null}
         </div>
         <div className="min-w-0 flex flex-col flex-1">
           <div className="max-w-full mb-4">
-            <div className="flex w-fit max-w-full overflow-auto items-center rounded-md border p-1">
-              <Button
-                type="button"
-                className="p-2 px-3"
-                variant="frame"
-                onClick={() => setTab("maker")}
-              >
-                Creador de cartas
-              </Button>
-              <Button
-                type="button"
-                className="p-2 px-3"
-                variant="frame"
-                onClick={() => setTab("deck")}
-              >
-                Importar mazo
-              </Button>
-              <Button
-                type="button"
-                className="p-2 px-3"
-                variant="frame"
-                onClick={() => setTab("search")}
-              >
-                Buscar carta
-              </Button>
-            </div>
+            <Tabs
+              value={tab}
+              onValueChange={(value) => setTab(value as typeof tab)}
+            >
+              <TabsList variant="pill" className="max-w-full overflow-auto">
+                <TabsTrigger value="maker" variant="pill">
+                  Creador de cartas
+                </TabsTrigger>
+                <TabsTrigger value="deck" variant="pill">
+                  Importar mazo
+                </TabsTrigger>
+                <TabsTrigger value="search" variant="pill">
+                  Buscar carta
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
           {tab === "maker" ? (
             <CardMakerForm onReset={onResetAll} exportOptions={importedExportOptions} />
@@ -247,12 +231,12 @@ export default function CardMaker() {
       <div className="flex w-full flex-col gap-4">
         <div className="flex w-full flex-col gap-4 md:flex-row">
           <div className="w-full md:w-105 md:flex-none space-y-4">
-            <Skeleton className="w-full aspect-63/88" />
-            <Skeleton className="w-full h-40" />
+            <SkeletonCard className="w-full aspect-63/88" />
+            <SkeletonText className="w-full h-40" />
           </div>
           <div className="min-w-0 flex-1 space-y-4">
-            <Skeleton className="w-64 h-9" />
-            <Skeleton className="w-full h-[60dvh]" />
+            <SkeletonCard className="w-64 h-9" />
+            <SkeletonCard className="w-full h-[60dvh]" />
           </div>
         </div>
       </div>

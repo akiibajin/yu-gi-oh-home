@@ -1,5 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
-import { Button } from "@/components/ui/warcraftcn/button";
 import { LifePointsCounter } from "@/components/life-points-counter";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { playLifePointsChangeSfx } from "@/lib/sfx";
@@ -7,7 +5,8 @@ import type { LobbyPlayer } from "@/lib/lobby";
 import { useEffect, useMemo, useRef } from "react";
 import { getSafeAvatarImages } from "@/lib/avatars";
 import { XCircleIcon } from "lucide-react";
-import FlipNumber from "./ui/flip-number";
+import { Button, Card, CardBody, CardHeader, CardTitle } from "reend-components";
+import FlipNumberComponent from "./ui/flip-number";
 
 interface LobbyPlayerCardProps {
   player: LobbyPlayer;
@@ -60,7 +59,6 @@ export function LobbyPlayerCard({
         <div className="flex justify-between gap-2">
           {onQuit ? (
             <Button
-              variant="frame"
               onClick={onQuit}
               disabled={quitDisabled}
               className="absolute right-3 top-3 h-9 w-9 p-0"
@@ -71,11 +69,11 @@ export function LobbyPlayerCard({
             </Button>
           ) : null}
           <CardTitle className="text-center text-2xl md:text-3xl font-bold w-full mb-3">
-            <FlipNumber number={clamped} />
+            <FlipNumberComponent number={clamped} />
           </CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="p-3 pt-0">
+      <CardBody className="p-3 pt-0">
         <div>
           <LifePointsCounter
             strokeWidth={isMobile ? 12 : 18}
@@ -87,11 +85,11 @@ export function LobbyPlayerCard({
             playerName={player.player_name}
           />
         </div>
-      </CardContent>
+      </CardBody>
     </Card>
   ) : (
     <div className="flex justify-center items-center w-full flex-col">
-      <FlipNumber number={clamped} />
+      <FlipNumberComponent number={clamped} />
       <LifePointsCounter
         strokeWidth={isMobile ? 12 : 18}
         size={isMobile ? 120 : 250}

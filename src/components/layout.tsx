@@ -1,28 +1,10 @@
-import { Fragment } from "react";
-import { useMemo } from "react";
+import { useMemo, type MouseEvent } from "react";
 import { Toaster } from "sonner";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { ChevronRight } from "lucide-react";
 import { NAV_ITEMS, type NavItem } from "@/lib/constants";
-import { FACTIONS, FACTION_LABELS, type Faction } from "@/lib/factions";
-import { useFactionStore } from "@/lib/faction-store";
-import { cn } from "@/lib/utils";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import UpdateNotification from "./update-notification";
-import { Cursor } from "./ui/warcraftcn/cursor";
+import { Breadcrumb } from "./ui/breadcrumb";
 
 function flattenNavItems(items: NavItem[]): NavItem[] {
   const out: NavItem[] = [];
@@ -31,26 +13,6 @@ function flattenNavItems(items: NavItem[]): NavItem[] {
     if (item.children?.length) out.push(...flattenNavItems(item.children));
   }
   return out;
-}
-
-function FactionSelect({ className }: { className?: string }) {
-  const faction = useFactionStore((state) => state.faction);
-  const setFaction = useFactionStore((state) => state.setFaction);
-
-  return (
-    <Select value={faction} onValueChange={(value) => setFaction(value as Faction)}>
-      <SelectTrigger size="sm" className={cn("w-28 shrink-0", className)}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {FACTIONS.map((option) => (
-          <SelectItem key={option} value={option}>
-            {FACTION_LABELS[option]}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 }
 
 function toTitleCaseFromSegment(segment: string) {
@@ -65,7 +27,6 @@ function toTitleCaseFromSegment(segment: string) {
 export default function Layout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const faction = useFactionStore((state) => state.faction);
   const navIndex = useMemo(() => {
     const map = new Map<string, NavItem>();
     for (const item of flattenNavItems(NAV_ITEMS)) {
@@ -97,81 +58,44 @@ export default function Layout() {
     });
   }, [pathname, navIndex]);
 
-  return (
-    <Cursor faction={faction}>
-      <div className="relative grid grid-rows-[1fr_auto] md:grid-rows-[auto_1fr] h-dvh min-h-dvh min-w-0">
-        <header className="hidden md:flex row-start-1 w-full min-w-0 items-center gap-2 border-b bg-card px-4 py-2">
-          <Breadcrumb>
-            <BreadcrumbList>
-              {breadcrumbItems.map((item, index) => {
-                const isLast = index === breadcrumbItems.length - 1;
+  const breadcrumbData = useMemo(
+    () => breadcrumbItems.map((item) => ({ href: item.href, label: item.title })),
+    [breadcrumbItems],
+  );
 
-                return (
-                  <Fragment key={item.href}>
-                    <BreadcrumbItem>
-                      {isLast ? (
-                        <BreadcrumbPage>{item.title}</BreadcrumbPage>
-                      ) : (
-                        <BreadcrumbLink
-                          href={item.href}
-                          onClick={async (event) => {
-                            event.preventDefault();
-                            await navigate(item.href);
-                          }}
-                        >
-                          {item.title}
-                        </BreadcrumbLink>
-                      )}
-                    </BreadcrumbItem>
-                    {!isLast ? <BreadcrumbSeparator /> : null}
-                  </Fragment>
-                );
-              })}
-            </BreadcrumbList>
-          </Breadcrumb>
-          <FactionSelect className="ml-auto" />
+  const handleBreadcrumbClick = (event: MouseEvent<HTMLElement>) => {
+    const anchor = (event.target as HTMLElement).closest("a[href]");
+    const href = anchor?.getAttribute("href");
+    if (!href || !href.startsWith("/")) return;
+    event.preventDefault();
+    void navigate(href);
+  };
+
+  return (
+      <div className="relative grid grid-rows-[1fr_auto] md:grid-rows-[auto_1fr] h-dvh min-h-dvh min-w-0">
+        <header className="hidden md:flex bg-[rgba(10,10,10,0.85)] text-white backdrop-blur-md row-start-1 w-full min-w-0 items-center gap-2 border-b px-4 py-2">
+          <Breadcrumb
+            items={breadcrumbData}
+            separator={<ChevronRight className="size-3.5" />}
+            onClick={handleBreadcrumbClick}
+          />
         </header>
         <main className="md:row-start-2 row-start-1 min-h-0 min-w-0 overflow-y-auto px-2 md:px-4 md:flex place-self-stretch justify-self-stretch py-3 pb-[env(safe-area-inset-bottom)]">
           <Outlet />
         </main>
         <Toaster />
         <footer className="md:hidden row-start-2 max-w-vw flex flex-nowrap overflow-hidden w-full min-w-0 items-center gap-2 border-t bg-card px-4 py-2">
-          <FactionSelect />
-          <Breadcrumb>
-            <BreadcrumbList className="flex-nowrap max-w-full">
-              {breadcrumbItems.map((item, index) => {
-                const isLast = index === breadcrumbItems.length - 1;
-
-                return (
-                  <Fragment key={item.href}>
-                    <BreadcrumbItem>
-                      {isLast ? (
-                        <BreadcrumbPage className="truncate">{item.title}</BreadcrumbPage>
-                      ) : (
-                        <BreadcrumbLink
-                          href={item.href}
-                          onClick={async (event) => {
-                            event.preventDefault();
-                            await navigate(item.href);
-                          }}
-                          className="truncate"
-                        >
-                          {item.title}
-                        </BreadcrumbLink>
-                      )}
-                    </BreadcrumbItem>
-                    {!isLast ? <BreadcrumbSeparator /> : null}
-                  </Fragment>
-                );
-              })}
-            </BreadcrumbList>
-          </Breadcrumb>
+          <Breadcrumb
+            items={breadcrumbData}
+            separator={<ChevronRight className="size-3.5" />}
+            onClick={handleBreadcrumbClick}
+            className="min-w-0 [&_ol]:flex-nowrap text-white [&_ol]:max-w-full [&_a]:truncate [&_span]:truncate"
+          />
         </footer>
         <span className="pointer-events-none absolute bottom-1 right-2 select-none text-[10px] text-muted-foreground/70">
           v 8.0.0
         </span>
         <UpdateNotification />
       </div>
-    </Cursor>
   );
 }

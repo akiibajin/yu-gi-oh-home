@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Badge } from "@/components/ui/warcraftcn/badge";
-import { Input } from "@/components/ui/warcraftcn/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Card,
-  CardContent,
+  CardBody,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/warcraftcn/card";
+} from "@/components/ui/card";
 import { getLobbyByCode, getLobbyPlayers, joinLobby } from "@/lib/lobby";
 import { AvatarSelector } from "@/components/avatar-selector";
 import { QrCodeIcon, UsersIcon } from "lucide-react";
@@ -132,12 +132,12 @@ export default function JoinLobby() {
           <div className="flex items-center gap-3 mb-2">
             <UsersIcon className="w-6 h-6 text-amber-400" />
             <CardTitle>Unirse a una sala</CardTitle>
-            <Badge variant="secondary" size="sm">
+            <Badge variant="purple">
               Invitado
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="px-2 md:p-8 overflow-auto">
+        <CardBody className="px-2 md:p-8 overflow-auto">
           <div className="space-y-5 flex flex-col">
             <p>
               Personaje seleccionado: <span className="text-amber-200">{selectedAvatar}</span>
@@ -167,7 +167,7 @@ export default function JoinLobby() {
                   className="uppercase flex-1"
                 />
                 <Button
-                  variant="frame"
+                  variant="primary"
                   onClick={() => setShowScanner(true)}
                   disabled={loading}
                   className="size-15 mx-auto my-auto"
@@ -195,7 +195,7 @@ export default function JoinLobby() {
                     return (
                       <Button
                         key={p.id}
-                        variant="frame"
+                        variant="primary"
                         onClick={() => handleReclaimSlot(p.id)}
                         disabled={loading}
                         className="w-auto py-2 gap-3"
@@ -213,7 +213,7 @@ export default function JoinLobby() {
               </div>
             ) : null}
           </div>
-        </CardContent>
+        </CardBody>
         <CardFooter className="flex flex-col xl:flex-row pt-0 gap-2">
           <Button
             onClick={handleJoinLobby}

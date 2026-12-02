@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Skeleton } from "@/components/ui/warcraftcn/skeleton";
+import { Button } from "@/components/ui/button";
+import { SkeletonCard } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getLobbyPlayers,
   subscribeLobbyPlayers,
@@ -28,7 +28,7 @@ import { DuelHistoryViewer } from "@/components/duel-history-viewer";
 import QRCodeReact from "react-qr-code";
 import { initDuelSfx } from "@/lib/sfx";
 import { CopyIcon, CrownIcon, UsersIcon, QrCodeIcon } from "lucide-react";
-import { Badge } from "@/components/ui/warcraftcn/badge";
+import { Badge } from "@/components/ui/badge";
 
 const QRCode = QRCodeReact as any;
 
@@ -161,7 +161,7 @@ export default function HostDisplay() {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
         <div className="text-center space-y-4">
-          <Skeleton className="w-64 h-32 mx-auto" />
+          <SkeletonCard className="w-64 h-32 mx-auto" />
           <p className="text-lg text-amber-100">Cargando sala...</p>
         </div>
       </div>
@@ -193,21 +193,21 @@ export default function HostDisplay() {
         ))}
       </div>
       <Card>
-        <CardContent className="p-6 md:p-8">
-          <CardHeader className="px-0 pt-0 pb-6">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div className="flex items-center gap-3">
-                <CrownIcon className="w-6 h-6 text-amber-400" />
-                <CardTitle>Anfitrión de la sala</CardTitle>
-                <Badge variant="default" size="sm">
-                  Activa
-                </Badge>
-              </div>
-              <Button variant="frame" onClick={handleCloseLobby}>
-                Cerrar sala
-              </Button>
+        <CardHeader className="px-0 pt-0 pb-6">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <CrownIcon className="w-6 h-6 text-amber-400" />
+              <CardTitle>Anfitrión de la sala</CardTitle>
+              <Badge variant="default">
+                Activa
+              </Badge>
             </div>
-          </CardHeader>
+            <Button variant="primary" onClick={handleCloseLobby}>
+              Cerrar sala
+            </Button>
+          </div>
+        </CardHeader>
+        <CardBody className="p-6 md:p-8">
           <div className="flex flex-col lg:flex-row gap-6 items-center">
             <div className="flex-1 space-y-4 w-full">
               <div className="flex items-center gap-2">
@@ -220,14 +220,14 @@ export default function HostDisplay() {
                 <div className="text-4xl md:text-5xl font-bold tracking-widest text-amber-100">
                   {code}
                 </div>
-                <Button variant="frame" onClick={copyLobbyCode}>
+                <Button variant="secondary" onClick={copyLobbyCode}>
                   <CopyIcon className="w-4 h-4 mr-2" />
                   Copiar
                 </Button>
               </div>
               <div className="flex items-center gap-2">
                 <UsersIcon className="w-5 h-5 text-amber-400" />
-                <Badge variant="secondary" size="sm">
+                <Badge variant="primary">
                   {activeGuests.length} {activeGuests.length !== 1 ? "Jugadores" : "Jugador"}
                 </Badge>
               </div>
@@ -241,7 +241,7 @@ export default function HostDisplay() {
               </div>
             )}
           </div>
-        </CardContent>
+        </CardBody>
       </Card>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Timer lobbyId={lobbyId} lobby={lobby} onLobbyUpdate={setLobby} />
@@ -252,17 +252,17 @@ export default function HostDisplay() {
 
       {inactiveGuests.length > 0 && (
         <Card>
-          <CardContent className="p-6 md:p-8">
-            <CardHeader className="px-0 pt-0 pb-6">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div className="flex items-center gap-3">
-                  <CardTitle>Jugadores inactivos</CardTitle>
-                  <Badge variant="secondary" size="sm">
-                    {inactiveGuests.length}
-                  </Badge>
-                </div>
+          <CardHeader className="px-0 pt-0 pb-6">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div className="flex items-center gap-3">
+                <CardTitle>Jugadores inactivos</CardTitle>
+                <Badge variant="info">
+                  {inactiveGuests.length}
+                </Badge>
               </div>
-            </CardHeader>
+            </div>
+          </CardHeader>
+          <CardBody className="p-6 md:p-8">
             <div className="flex size-full relative z-10 bg-transparent flex-1 flex-wrap justify-center gap-4 opacity-70">
               {inactiveGuests.map((player) => (
                 <LobbyPlayerCard
@@ -274,13 +274,13 @@ export default function HostDisplay() {
                 />
               ))}
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
       )}
 
       {activeGuests.length === 0 && (
         <Card>
-          <CardContent className="p-12">
+          <CardBody className="p-12">
             <div className="text-center space-y-3">
               <UsersIcon className="w-16 h-16 mx-auto text-amber-700/50" />
               <p className="text-muted-foreground">Esperando a que se unan los jugadores...</p>
@@ -288,7 +288,7 @@ export default function HostDisplay() {
                 Comparte el código de la sala de arriba
               </p>
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
       )}
       <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>
@@ -299,7 +299,6 @@ export default function HostDisplay() {
           </DialogHeader>
           <DialogFooter>
             <Button
-              variant="frame"
               onClick={() => setCloseDialogOpen(false)}
               disabled={closingLobby}
               type="button"
@@ -307,7 +306,7 @@ export default function HostDisplay() {
               Cancelar
             </Button>
             <Button
-              variant="default"
+              variant="secondary"
               onClick={confirmCloseLobby}
               disabled={closingLobby}
               type="button"
@@ -330,7 +329,7 @@ export default function HostDisplay() {
           </DialogHeader>
           <DialogFooter>
             <Button
-              variant="frame"
+              variant="primary"
               onClick={() => {
                 setKickDialogOpen(false);
                 setKickTarget(null);
@@ -341,7 +340,7 @@ export default function HostDisplay() {
               Cancelar
             </Button>
             <Button
-              variant="default"
+              variant="secondary"
               onClick={confirmKickGuest}
               disabled={!kickTarget || quitting[kickTarget.id]}
               type="button"

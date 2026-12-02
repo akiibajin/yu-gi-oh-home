@@ -1,22 +1,15 @@
 import { type Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
-
-import { Button } from "@/components/ui/warcraftcn/button";
 import { Progress } from "@/components/ui/progress";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
-import { Input } from "@/components/ui/warcraftcn/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { exportPreview } from "@/lib/export-card";
 import { loadDeckCardsFromYdkFile } from "@/lib/tauri/decks";
 import { downloadImageBlob } from "@/lib/tauri/download-image";
 import type { YugiohCardDraft } from "@/lib/types";
 import useCardStore from "@/pages/card-maker/state";
-import { Label } from "@/components/ui/warcraftcn/label";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FileUpload } from "@/components/ui/file-upload";
 
 interface DeckImporterFormProps {
   cards: (Omit<YugiohCardDraft, "img"> & { imgUrl: string; id: string })[];
@@ -341,28 +334,25 @@ export function DeckImporterForm(props: DeckImporterFormProps) {
         <CardHeader>
           <CardTitle>Importar mazo (.ydk)</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4 pl-6 pr-10 pb-6">
+        <CardBody className="space-y-4 pl-6 pr-10 pb-6">
           <div className="space-y-2">
             <Label className="text-sm font-medium" htmlFor="deck-ydk">
               Archivo del mazo
             </Label>
-            <div className="flex items-center gap-2">
-              <Input
+            <div className="flex items-end gap-2">
+              <FileUpload
                 key={resetNonce ?? 0}
                 id="deck-ydk"
-                type="file"
                 accept=".ydk"
-                onChange={(e) => {
-                  const f = e.currentTarget.files?.[0] ?? null;
-                  setFile(f);
-                  onDeckFileNameChange?.(f?.name ?? null);
+                onFileSelect={(files) => {
+                  setFile(files[0]);
+                  onDeckFileNameChange?.(files[0]?.name ?? null);
                   setStatus("");
                   setLastResult(undefined);
                 }}
               />
               <Button
                 type="button"
-                variant="frame"
                 onClick={() => {
                   setFile(null);
                   onDeckFileNameChange?.(null);
@@ -499,7 +489,7 @@ export function DeckImporterForm(props: DeckImporterFormProps) {
               })}
             </div>
           ) : null}
-        </CardContent>
+        </CardBody>
       </Card>
     </>
   );

@@ -82,7 +82,7 @@ export function CardNameDisplay(props: {
                 : "text-shadow-outline-inverse",
             )
           }
-          style={{ color: !isColorNameCustom ? (hasBlackLetter ? "black" : "white") : colorName }}
+          style={{ color: isColorNameCustom ? (hasBlackLetter ? "black" : "white") : colorName }}
           className={cn(
             "text-center text-lg z-2 font uppercase absolute top-0.5 tracking-tighter! mx-auto leading-5 inline-block",
             hasBlackLetter ? "text-black" : "text-white",

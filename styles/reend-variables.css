@@ -1,0 +1,446 @@
+/**
+ * ReEnd-Components — Endfield Design System
+ * CSS Custom Properties (Design Tokens)
+ *
+ * Usage:
+ *   @import "reend-components/variables.css";
+ *
+ * Dark mode: default (no class needed)
+ * Light mode: add class="light" to <html> or <body>
+ *
+ * ─── Token Reference: Hex ↔ HSL ────────────────────────────────────────────
+ * HSL format is used to enable dynamic opacity modifiers: hsl(var(--token) / 0.3)
+ *
+ * Token              Hex        HSL
+ * --ef-yellow        #FFD429    48 100% 58%
+ * --ef-yellow-dark   #C28C00    48  85% 39%
+ * --ef-blue          #4DA8DA    201  66% 58%
+ * --ef-blue-light    #6BBFE8    196  64% 69%
+ * --ef-blue-dark     #2A6A8F    202  56% 38%
+ * --ef-cyan          #00E5FF    186 100% 50%
+ * --ef-red           #FF4757    355 100% 64%
+ * --ef-green         #2ED573    145  67% 51%
+ * --ef-orange        #FFA502     39 100% 50%
+ * --ef-purple        #A55EEA    270  77% 64%
+ * ───────────────────────────────────────────────────────────────────────────
+ */
+
+:root {
+  /* ═══ ENDFIELD COLORS (HSL) ═══ */
+  --ef-black: 0 0% 4%;
+  --ef-black-soft: 0 0% 6.7%;
+  --ef-black-muted: 0 0% 10%;
+  --ef-dark-gray: 0 0% 13.3%;
+  --ef-gray: 0 0% 20%;
+  --ef-gray-mid: 0 0% 40%;
+  --ef-gray-light: 0 0% 60%;
+  --ef-white-muted: 0 0% 80%;
+  --ef-white-soft: 0 0% 87.8%;
+  --ef-white: 0 0% 94.1%;
+  --ef-pure-white: 0 0% 100%;
+
+  /* Accents */
+  --ef-yellow: 48 100% 58%;
+  --ef-yellow-dark: 48 85% 39%;
+  --ef-blue: 201 66% 58%;
+  --ef-blue-light: 196 64% 69%;
+  --ef-blue-dark: 202 56% 38%;
+  --ef-cyan: 186 100% 50%;
+  --ef-red: 355 100% 64%;
+  --ef-green: 145 67% 51%;
+  --ef-orange: 39 100% 50%;
+  --ef-purple: 270 77% 64%;
+
+  /* ═══ SEMANTIC TOKENS ═══ */
+  --background: 0 0% 4%;
+  --foreground: 0 0% 94.1%;
+
+  --card: 0 0% 7.8%;
+  --card-foreground: 0 0% 87.8%;
+
+  --popover: 0 0% 10%;
+  --popover-foreground: 0 0% 87.8%;
+
+  --primary: 48 100% 58%;
+  --primary-foreground: 0 0% 4%;
+
+  --secondary: 0 0% 10%;
+  --secondary-foreground: 0 0% 87.8%;
+
+  --muted: 0 0% 13.3%;
+  --muted-foreground: 0 0% 60%;
+
+  --accent: 0 0% 10%;
+  --accent-foreground: 48 100% 58%;
+
+  --destructive: 355 100% 64%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 100% / 0.06;
+  --border-strong: 0 0% 100% / 0.12;
+  --border-accent: 48 100% 58% / 0.4;
+  --input: 0 0% 100% / 0.1;
+  --ring: 48 100% 58%;
+
+  --radius: 0px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* ═══ SURFACES ═══ */
+  --surface-canvas: 0 0% 4%;
+  --surface-0: 0 0% 5.9%;
+  --surface-1: 0 0% 7.8%;
+  --surface-2: 0 0% 10%;
+  --surface-3: 0 0% 13.3%;
+  --surface-hover: 0 0% 11.8%;
+  --surface-active: 0 0% 14.5%;
+
+  /* ═══ LAYOUT ═══ */
+  --header-height: 64px;
+  --sidebar-width: 280px;
+
+  /* ═══ SHADOWS ═══ */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --shadow-glow: 0 0 20px hsl(var(--primary) / 0.2);
+
+  /* ═══ Z-INDEX ═══ */
+  --z-below: -1;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-header: 1000;
+  --z-overlay: 1500;
+  --z-modal: 2000;
+  --z-toast: 3000;
+  --z-tooltip: 4000;
+  --z-max: 9999;
+
+  /* ═══ ANIMATION — EASING ═══ */
+  --ease-default: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-smooth: cubic-bezier(0.45, 0, 0.55, 1);
+
+  /* ═══ ANIMATION — DURATION ═══ */
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 800ms;
+
+  /* ═══ GLOW ═══ */
+  --ef-yellow-glow: rgba(255, 212, 41, 0.15);
+
+  /* ═══ SEMANTIC TEXT TOKENS ═══ */
+  --text-primary: hsl(0 0% 94.1%);
+  --text-secondary: hsl(0 0% 87.8%);
+  --text-tertiary: hsl(0 0% 80%);
+  --text-muted: hsl(0 0% 60%);
+  --text-placeholder: hsl(0 0% 40%);
+  --text-disabled: hsl(0 0% 26.7%);
+  --text-link: hsl(201 66% 58%);
+  --text-accent: hsl(48 100% 58%);
+  --text-error: hsl(355 100% 64%);
+  --text-success: hsl(145 67% 51%);
+
+  /* ═══ BORDER ALIASES (spec-named) ═══ */
+  --border-subtle: 0 0% 100% / 0.06;
+  --border-default: 0 0% 100% / 0.1;
+
+  /* ═══ FONT VARS ═══ */
+  --font-display: 'Bender', 'Orbitron', sans-serif;
+  --font-ui: 'Orbitron', monospace;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --font-body: 'Source Han Sans', 'Noto Sans SC', 'Inter', sans-serif;
+  --font-decorative: 'Morro', 'Bender', sans-serif;
+
+  /* ═══ SOFT COLORS ═══ */
+  --ef-red-soft: rgba(255, 71, 87, 0.1);
+  --ef-green-soft: rgba(46, 213, 115, 0.1);
+  --ef-orange-soft: rgba(255, 165, 2, 0.1);
+
+  /* ═══ OPACITY SCALE ═══ */
+  --opacity-overlay: 0.85;
+  --opacity-hover: 0.08;
+  --opacity-disabled: 0.38;
+  --opacity-border: 0.12;
+  --opacity-focus: 0.24;
+  --opacity-muted: 0.5;
+
+  /* ═══ GRADIENT TOKENS ═══ */
+  --ef-gradient-primary: linear-gradient(135deg, #ffd429 0%, #ffa502 100%);
+  --ef-gradient-overlay: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0.9) 0%,
+    rgba(10, 10, 10, 0.4) 50%,
+    rgba(10, 10, 10, 0.95) 100%
+  );
+  --ef-gradient-line: linear-gradient(
+    90deg,
+    transparent 0%,
+    #ffd429 50%,
+    transparent 100%
+  );
+  --ef-gradient-card-hover: linear-gradient(
+    145deg,
+    rgba(255, 212, 41, 0.05) 0%,
+    transparent 60%
+  );
+  --ef-gradient-scanline: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.015) 2px,
+    rgba(255, 255, 255, 0.015) 4px
+  );
+
+  /* ═══ CHART COLORS ═══ */
+  --chart-1: #ffd429;
+  --chart-2: #00e5ff;
+  --chart-3: #a55eea;
+  --chart-4: #2ed573;
+  --chart-5: #ffa502;
+  --chart-6: #4da8da;
+  --chart-7: #ff4757;
+  --chart-8: #7ec8e3;
+
+  /* ═══ BREAKPOINTS (reference only) ═══ */
+  --bp-mobile: 480px;
+  --bp-tablet: 768px;
+  --bp-laptop: 1024px;
+  --bp-desktop: 1280px;
+  --bp-wide: 1536px;
+
+  /* ═══ SAFE AREA INSETS (mobile notch / Dynamic Island) ═══ */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* ═══ DUAL ACCENT — v3.0 ═══ */
+  --ef-lime: 84 100% 63%; /* #CBFF40 */
+  --ef-lime-dark: 84 80% 42%; /* #72C41A */
+  --ef-lime-glow: rgba(203, 255, 64, 0.25);
+  --accent-active: 84 100% 63%;
+
+  /* ═══ GLOW SHADOWS (no Y-offset — website resmi style) ═══ */
+  --shadow-glow-sm: 0 0 6px rgba(0, 0, 0, 0.25);
+  --shadow-glow-md: 0 0 12px rgba(0, 0, 0, 0.35);
+  --shadow-glow-lg: 0 0 24px rgba(0, 0, 0, 0.5);
+  --shadow-accent: 0 0 16px hsl(var(--primary) / 0.35);
+
+  /* ═══ SPACING SCALE ═══ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* ═══ GRID / LAYOUT ═══ */
+  --container-max: 1280px;
+  --container-padding: 24px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --content-narrow: 680px;
+  --content-default: 960px;
+  --content-wide: 1200px;
+
+  /* ═══ TYPE SCALE ═══ */
+  --type-display-xl-size: 72px;
+  --type-display-lg-size: 56px;
+  --type-h1-size: 48px;
+  --type-h2-size: 36px;
+  --type-h3-size: 28px;
+  --type-h4-size: 22px;
+  --type-body-lg-size: 18px;
+  --type-body-size: 16px;
+  --type-body-sm-size: 14px;
+  --type-caption-size: 12px;
+  --type-overline-size: 11px;
+  --lh-heading: 1;
+  --lh-display: 0.95;
+  --lh-body: 1.6;
+  --lh-caption: 1.4;
+
+  /* ═══ ICON SIZES ═══ */
+  --icon-xs: 16px;
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --icon-lg: 32px;
+  --icon-xl: 48px;
+  --icon-2xl: 64px;
+
+  /* ═══ ASPECT RATIOS ═══ */
+  --ratio-banner: 21 / 9;
+  --ratio-feature: 16 / 9;
+  --ratio-portrait: 3 / 4;
+  --ratio-cinematic: 21 / 9;
+
+  /* ═══ BACKGROUND DECORATIONS ═══ */
+  --bg-grid-size: 60px;
+  --bg-grid-color: rgba(255, 255, 255, 0.03);
+  --bg-glow-primary: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    hsl(var(--primary) / 0.12) 0%,
+    transparent 70%
+  );
+  --bg-glow-lime: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    hsl(var(--ef-lime) / 0.1) 0%,
+    transparent 70%
+  );
+  --bg-diagonal: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.02) 4px,
+    rgba(255, 255, 255, 0.02) 8px
+  );
+
+  /* ═══ CORNER BRACKET ═══ */
+  --bracket-size: 24px;
+  --bracket-width: 2px;
+  --bracket-color: hsl(var(--primary) / 0.4);
+}
+
+/* ═══ LIGHT MODE ═══ */
+.light {
+  --ef-black: 0 0% 96%;
+  --ef-black-soft: 0 0% 93%;
+  --ef-black-muted: 0 0% 90%;
+  --ef-dark-gray: 0 0% 87%;
+  --ef-gray: 0 0% 80%;
+  --ef-gray-mid: 0 0% 50%;
+  --ef-gray-light: 0 0% 35%;
+  --ef-white-muted: 0 0% 25%;
+  --ef-white-soft: 0 0% 15%;
+  --ef-white: 0 0% 8%;
+  --ef-pure-white: 0 0% 0%;
+
+  --ef-yellow: 42 90% 42%;
+  --ef-yellow-dark: 42 85% 30%;
+
+  --ef-blue-light: 196 50% 55%;
+  --ef-blue-dark: 202 56% 30%;
+  --ef-cyan: 186 80% 35%;
+  --ef-red: 355 85% 48%;
+  --ef-green: 145 60% 38%;
+  --ef-orange: 39 90% 38%;
+  --ef-purple: 270 65% 50%;
+
+  --background: 0 0% 97%;
+  --foreground: 0 0% 8%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 15%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 15%;
+
+  --primary: 42 90% 42%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 0 0% 93%;
+  --secondary-foreground: 0 0% 15%;
+
+  --muted: 0 0% 93%;
+  --muted-foreground: 0 0% 42%;
+
+  --accent: 0 0% 93%;
+  --accent-foreground: 42 90% 42%;
+
+  --destructive: 355 80% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 0% / 0.1;
+  --border-strong: 0 0% 0% / 0.18;
+  --border-accent: 42 90% 42% / 0.4;
+  --input: 0 0% 0% / 0.12;
+  --ring: 42 90% 42%;
+
+  --surface-canvas: 0 0% 97%;
+  --surface-0: 0 0% 95%;
+  --surface-1: 0 0% 100%;
+  --surface-2: 0 0% 97%;
+  --surface-3: 0 0% 93%;
+  --surface-hover: 0 0% 92%;
+  --surface-active: 0 0% 88%;
+
+  /* Shadow adjustments for light mode */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.08);
+  --shadow-md:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.12), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+  --shadow-glow: 0 0 20px hsl(var(--primary) / 0.25);
+  --shadow-glow-sm: 0 0 6px rgba(0, 0, 0, 0.1);
+  --shadow-glow-md: 0 0 12px rgba(0, 0, 0, 0.15);
+  --shadow-glow-lg: 0 0 24px rgba(0, 0, 0, 0.2);
+  --shadow-accent: 0 0 16px hsl(var(--primary) / 0.25);
+
+  --ef-lime: 84 90% 38%;
+  --ef-lime-dark: 84 80% 28%;
+  --ef-lime-glow: rgba(100, 160, 0, 0.2);
+  --accent-active: 84 90% 38%;
+  --bg-grid-color: rgba(0, 0, 0, 0.04);
+  --bg-glow-primary: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    hsl(var(--primary) / 0.1) 0%,
+    transparent 70%
+  );
+  --bg-glow-lime: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    hsl(var(--ef-lime) / 0.08) 0%,
+    transparent 70%
+  );
+  --bg-diagonal: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(0, 0, 0, 0.015) 4px,
+    rgba(0, 0, 0, 0.015) 8px
+  );
+  --bracket-color: hsl(var(--primary) / 0.35);
+
+  /* Semantic text tokens — light mode */
+  --text-primary: hsl(0 0% 8%);
+  --text-secondary: hsl(0 0% 20%);
+  --text-tertiary: hsl(0 0% 35%);
+  --text-muted: hsl(0 0% 45%);
+  --text-placeholder: hsl(0 0% 55%);
+  --text-disabled: hsl(0 0% 65%);
+  --text-link: hsl(202 56% 35%);
+  --text-accent: hsl(42 90% 42%);
+  --text-error: hsl(355 85% 48%);
+  --text-success: hsl(145 60% 38%);
+
+  /* ef-gradient-scanline — dark lines on light surfaces */
+  --ef-gradient-scanline: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+}
+
+/* ═══ BASE STYLES ═══ */
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

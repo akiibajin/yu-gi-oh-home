@@ -167,6 +167,7 @@ export function CardPreview(props: CardPreviewProps) {
         />
         {isLink && !draft.linkMarkersOnDescription && (
           <RankImage
+            className={cn(imageDraggingEnabled && "z-2")}
             linkMarkers={draft.linkMarkers ?? []}
             linkRating={draft.linkRating ?? 0}
             option="A"
@@ -202,7 +203,7 @@ export function CardPreview(props: CardPreviewProps) {
             alt="overframe"
             objectFit={draft.overframeObjectFit ?? "cover"}
             objectPosition="center"
-            enabled={!!draft.imageDraggingEnabled}
+            enabled
             frameClassName="absolute inset-0 z-3"
           />
         )}

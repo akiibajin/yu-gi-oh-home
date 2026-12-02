@@ -1,6 +1,5 @@
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CardPreview } from "../card-preview";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 type CardSize = "large" | "standard";
@@ -23,26 +22,20 @@ export function CardPreviewWrapper() {
   }, [size]);
 
   return (
-    <div className="space-y-2">
-      <div className="inline-flex items-center rounded-md border p-1">
-        <Button
-          type="button"
-          variant="frame"
-          onClick={() => setSize("standard")}
-          className={cn("p-2", size === "standard" && "bg-accent/50")}
-        >
+    <Tabs
+      value={size}
+      onValueChange={(value) => setSize(value as CardSize)}
+      className="space-y-2"
+    >
+      <TabsList variant="pill">
+        <TabsTrigger value="standard" variant="pill">
           Yu-Gi-Oh
-        </Button>
-        <Button
-          type="button"
-          variant="frame"
-          onClick={() => setSize("large")}
-          className={cn("p-2", size === "large" && "bg-accent/50")}
-        >
+        </TabsTrigger>
+        <TabsTrigger value="large" variant="pill">
           Magic
-        </Button>
-      </div>
+        </TabsTrigger>
+      </TabsList>
       <CardPreview size={size} />
-    </div>
+    </Tabs>
   );
 }

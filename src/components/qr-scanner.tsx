@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-
-import { Button } from "@/components/ui/warcraftcn/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/warcraftcn/card";
-
+import { Card, CardBody, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
 interface QRScannerProps {
   onScan: (code: string) => void;
   onClose: () => void;
@@ -113,15 +105,15 @@ export function QRScanner({ onScan, onClose }: QRScannerProps) {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardBody className="space-y-4">
           <div id="qr-reader" className="w-full" />
 
           {error && <div className="text-sm text-red-500">{error}</div>}
 
-          <Button variant="frame" onClick={handleClose} className="w-full">
+          <Button onClick={handleClose} className="w-full">
             Cancel
           </Button>
-        </CardContent>
+        </CardBody>
       </Card>
     </div>
   );

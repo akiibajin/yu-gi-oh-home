@@ -1,25 +1,17 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { YugiohCardDraft } from "@/lib/types";
 import type { SetDraftField } from "./types";
-import { Label } from "@/components/ui/warcraftcn/label";
-import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
 import { useEffect } from "react";
-import { useFactionStore } from "@/lib/faction-store";
+import { Label } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FileUpload } from "@/components/ui/file-upload";
 
 export function CardMakerImageFields(props: {
   draft: Partial<YugiohCardDraft>;
   setDraftField: SetDraftField;
 }) {
   const { draft, setDraftField } = props;
-  const faction = useFactionStore().faction;
   const isSecondaryTemplate = draft.template === "secondary";
 
   const handleImageUpload = (file: File | null) => {
@@ -42,14 +34,13 @@ export function CardMakerImageFields(props: {
         Imagen de la carta
       </Label>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center *:min-w-0">
-        <Input
+        <FileUpload
           id="cm-image"
-          type="file"
           className="md:w-1/2 max-w-full"
           accept="image/*"
-          onChange={(e) => {
-            const file = e.currentTarget.files?.[0] ?? null;
-            handleImageUpload(file);
+          draggable
+          onFileSelect={(files) => {
+            handleImageUpload(files[0]);
           }}
         />
         <Button
@@ -74,7 +65,7 @@ export function CardMakerImageFields(props: {
               }
             >
               <SelectTrigger className="h-8 w-full">
-                <SelectValue placeholder="Ajuste" />
+                <SelectValue placeholder="Ajuste"/>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="contain">Contener</SelectItem>
@@ -98,28 +89,24 @@ export function CardMakerImageFields(props: {
 
       <div className="border-t pt-3">
         <Checkbox
-          faction={faction}
           id="cm-image-dragging"
           checked={draft.imageDraggingEnabled ?? false}
           onCheckedChange={(checked) => setDraftField("imageDraggingEnabled", checked === true)}
-        >
-          Habilitar Movimiento y Zoom de Imagen{" "}
-          <small>Deshabilitar una vez finalizados los cambios</small>
-        </Checkbox>
+          label="Habilitar Movimiento y Zoom de Imagen
+          'Deshabilitar una vez finalizados los cambios'"
+          />
       </div>
 
       {!isSecondaryTemplate && (
         <Checkbox
-          faction={faction}
           id="cm-overframe"
           checked={draft.overframe ?? false}
           onCheckedChange={(checked: boolean) => {
             setDraftField("overframe", checked);
             if (!checked) setDraftField("overframeImg", null);
           }}
-        >
-          Overframe
-        </Checkbox>
+          label="Overframe"
+          />
       )}
 
       {draft.overframe ? (
@@ -127,15 +114,14 @@ export function CardMakerImageFields(props: {
           <Label className="text-sm font-medium" htmlFor="cm-overframe-image">
             Imagen overframe
           </Label>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center *:min-w-0">
-            <Input
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end *:min-w-0">
+            <FileUpload
+              draggable
               id="cm-overframe-image"
-              type="file"
               className="md:w-1/2 max-w-full"
               accept="image/*"
-              onChange={(e) => {
-                const file = e.currentTarget.files?.[0] ?? null;
-                handleOverframeImageUpload(file);
+              onFileSelect={(files) => {
+                handleOverframeImageUpload(files[0]);
               }}
             />
             <Button
@@ -185,13 +171,11 @@ export function CardMakerImageFields(props: {
 
       {!isSecondaryTemplate && (
         <Checkbox
-          faction={faction}
           id="cm-full-art"
+          label="Utilizar imagen como full art"
           checked={draft.fullArt ?? false}
           onCheckedChange={(checked: boolean) => setDraftField("fullArt", checked)}
-        >
-          Utilizar imagen como full art
-        </Checkbox>
+          />
       )}
     </div>
   );

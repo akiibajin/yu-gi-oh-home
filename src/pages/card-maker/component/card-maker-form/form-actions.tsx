@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/warcraftcn/button";
+import { Button } from "@/components/ui/button";
 
 export function CardMakerFormActions(props: {
   onReset: () => void;
@@ -14,18 +14,18 @@ export function CardMakerFormActions(props: {
         {saveStatus ? <div className="text-sm text-muted-foreground">{saveStatus}</div> : null}
         <Button
           type="button"
-          variant="default"
+          variant="secondary"
           onClick={onReset}
-          className="w-full sm:h-15 sm:w-auto"
+          className="w-full sm:w-auto"
         >
           Restablecer
         </Button>
         <Button
           type="button"
-          variant="frame"
+          variant="primary"
           onClick={onExport}
           disabled={exporting}
-          className="w-full sm:w-auto sm:h-20 sm:min-w-30"
+          className="w-full sm:w-auto"
         >
           {exporting ? "Exportando..." : "Exportar"}
         </Button>

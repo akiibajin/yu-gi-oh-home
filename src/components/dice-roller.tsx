@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/warcraftcn/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/warcraftcn/card";
 import { recordDiceRoll, getDiceRolls, type DiceRoll } from "@/lib/lobby";
 import { Dice6Icon } from "lucide-react";
+import { Card, CardBody, CardHeader, CardTitle } from "./ui/card";
+import { Badge } from "./ui/badge";
 
 interface DiceRollerProps {
   lobbyId: string;
@@ -46,14 +46,14 @@ export function DiceRoller({ lobbyId, playerId, playerName, showHistory = true }
   };
 
   return (
-    <Card>
-      <CardContent className="p-4 md:p-6">
-        <CardHeader className="px-0 pt-0 pb-4">
-          <div className="flex items-center gap-3">
-            <Dice6Icon className="w-5 h-5 text-amber-400" />
-            <CardTitle className="text-lg">Dice & Coin Flip</CardTitle>
-          </div>
-        </CardHeader>
+    <Card className="bg-gray-400">
+      <CardHeader className="px-0 pt-0 pb-4">
+        <div className="flex items-center gap-3">
+          <Dice6Icon className="w-5 h-5 text-amber-400" />
+          <CardTitle className="text-lg">Dice & Coin Flip</CardTitle>
+        </div>
+      </CardHeader>
+      <CardBody className="p-4 md:p-6">
 
         {lastResult && (
           <div className="mb-4 p-4 bg-amber-950/30 border border-amber-900/50 rounded-lg text-center">
@@ -115,7 +115,7 @@ export function DiceRoller({ lobbyId, playerId, playerName, showHistory = true }
                   className="flex items-center justify-between p-2 bg-slate-950/30 rounded text-xs"
                 >
                   <div className="flex items-center gap-2">
-                    <Badge variant="secondary" size="sm">
+                    <Badge>
                       {roll.roll_type === "coin" ? "🪙" : roll.roll_type === "d6" ? "D6" : "D20"}
                     </Badge>
                     <span className="text-amber-100">{roll.player_name || "Unknown"}</span>
@@ -126,7 +126,7 @@ export function DiceRoller({ lobbyId, playerId, playerName, showHistory = true }
             </div>
           </div>
         )}
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

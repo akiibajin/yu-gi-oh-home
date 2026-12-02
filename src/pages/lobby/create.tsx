@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Button } from "@/components/ui/warcraftcn/button";
-import { Badge } from "@/components/ui/warcraftcn/badge";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardContent,
+  CardBody,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/warcraftcn/card";
+} from "@/components/ui/card";
 import { createLobby } from "@/lib/lobby";
 import { CrownIcon } from "lucide-react";
 
@@ -46,19 +46,19 @@ export default function CreateLobby() {
   return (
     <div className="flex items-center justify-center min-h-full p-4">
       <Card className="w-full max-w-md">
-        <CardContent className="p-6 md:p-8">
-          <CardHeader className="px-0 pt-0">
-            <div className="flex items-center gap-3 mb-2">
-              <CrownIcon className="w-6 h-6 text-amber-400" />
-              <CardTitle>Crear una sala</CardTitle>
-              <Badge variant="default" size="sm">
-                Anfitrión
-              </Badge>
-            </div>
-            <CardDescription className="px-0">
-              Crea una sala nueva e invita a otros a unirse
-            </CardDescription>
-          </CardHeader>
+        <CardHeader className="px-0 pt-0">
+          <div className="flex items-center gap-3 mb-2">
+            <CrownIcon className="w-6 h-6 text-amber-400" />
+            <CardTitle>Crear una sala</CardTitle>
+            <Badge variant="default">
+              Anfitrión
+            </Badge>
+          </div>
+          <CardDescription className="px-0">
+            Crea una sala nueva e invita a otros a unirse
+          </CardDescription>
+        </CardHeader>
+        <CardBody className="p-6 md:p-8">
           <div className="space-y-5 mt-6">
             {error && (
               <div className="p-3 bg-red-950/30 border border-red-900/50 rounded-lg">
@@ -75,7 +75,7 @@ export default function CreateLobby() {
               </Button>
             </Link>
           </div>
-        </CardContent>
+        </CardBody>
       </Card>
     </div>
   );

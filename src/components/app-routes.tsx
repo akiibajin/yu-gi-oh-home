@@ -3,9 +3,6 @@ import { Route, Routes } from "react-router";
 import Layout from "./layout";
 
 const Home = lazy(() => import("@/pages/home"));
-const CalcHome = lazy(() => import("@/pages/calc/home"));
-const Calc = lazy(() => import("@/pages/calc"));
-const CalcSetup = lazy(() => import("@/pages/calc/setup"));
 const CardMaker = lazy(() => import("@/pages/card-maker"));
 const CreateLobby = lazy(() => import("@/pages/lobby/create"));
 const JoinLobby = lazy(() => import("@/pages/lobby/join"));
@@ -36,30 +33,6 @@ function AppRoutes() {
           element={
             <RoutePage>
               <Home />
-            </RoutePage>
-          }
-        />
-        <Route
-          path="calc"
-          element={
-            <RoutePage>
-              <CalcHome />
-            </RoutePage>
-          }
-        />
-        <Route
-          path="calc/:num/setup"
-          element={
-            <RoutePage>
-              <CalcSetup />
-            </RoutePage>
-          }
-        />
-        <Route
-          path="calc/:num"
-          element={
-            <RoutePage>
-              <Calc />
             </RoutePage>
           }
         />

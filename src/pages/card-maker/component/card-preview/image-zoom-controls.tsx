@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "reend-components";
 
 function ImageZoomControls({
   label,
@@ -17,7 +17,7 @@ function ImageZoomControls({
       <Button
         type="button"
         variant="secondary"
-        size="icon-xs"
+        size="xs"
         aria-label={`Reducir ${label}`}
         onClick={onZoomOut}
       >
@@ -29,7 +29,7 @@ function ImageZoomControls({
       <Button
         type="button"
         variant="secondary"
-        size="icon-xs"
+        size="xs"
         aria-label={`Ampliar ${label}`}
         onClick={onZoomIn}
       >

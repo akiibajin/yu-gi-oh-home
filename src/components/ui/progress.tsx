@@ -1,25 +1,97 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
-import { Progress as ProgressPrimitive } from "radix-ui";
+import * as ProgressPrimitive from "@radix-ui/react-progress";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../../lib/utils";
 
-function Progress({
-  className,
-  value,
-  ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
-  return (
-    <ProgressPrimitive.Root
-      data-slot="progress"
-      className={cn("relative h-2 w-full overflow-hidden rounded-full bg-primary/20", className)}
-      {...props}
-    >
-      <ProgressPrimitive.Indicator
-        data-slot="progress-indicator"
-        className="h-full w-full flex-1 bg-primary transition-all"
-        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-      />
-    </ProgressPrimitive.Root>
-  );
+/* ── Track variants (height / size) ─────────────────────────────────────── */
+
+const progressTrackVariants = cva(
+  "relative w-full overflow-hidden bg-surface-3",
+  {
+    variants: {
+      size: {
+        sm: "h-1",
+        md: "h-1.5",
+        lg: "h-2.5",
+      },
+    },
+    defaultVariants: { size: "sm" },
+  },
+);
+
+/* ── Fill color variants ─────────────────────────────────────────────────── */
+
+const progressFillVariants = cva(
+  "h-full w-full flex-1 transition-all duration-500 ease-smooth origin-left",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary",
+        success: "bg-ef-green",
+        danger: "bg-destructive",
+        info: "bg-ef-blue",
+      },
+    },
+    defaultVariants: { variant: "default" },
+  },
+);
+
+/* ── Props ───────────────────────────────────────────────────────────────── */
+
+export interface ProgressProps
+  extends
+    React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+    VariantProps<typeof progressTrackVariants>,
+    VariantProps<typeof progressFillVariants> {
+  value?: number;
+  showLabel?: boolean;
 }
 
-export { Progress };
+/* ── Component ───────────────────────────────────────────────────────────── */
+
+const Progress = React.forwardRef<
+  React.ElementRef<typeof ProgressPrimitive.Root>,
+  ProgressProps
+>(({ className, value, showLabel, size, variant, ...props }, ref) => {
+  const isIndeterminate = value === undefined || value === null;
+  const clampedValue = isIndeterminate
+    ? undefined
+    : Math.min(100, Math.max(0, value));
+
+  return (
+    <div className="w-full space-y-1">
+      {showLabel && !isIndeterminate && (
+        <div className="flex justify-end">
+          <span className="font-mono text-[11px] text-muted-foreground">
+            {clampedValue}%
+          </span>
+        </div>
+      )}
+      <ProgressPrimitive.Root
+        ref={ref}
+        className={cn(progressTrackVariants({ size }), className)}
+        value={clampedValue}
+        {...props}
+      >
+        <ProgressPrimitive.Indicator
+          className={cn(
+            isIndeterminate
+              ? "h-full animate-skeleton"
+              : progressFillVariants({ variant }),
+          )}
+          style={
+            isIndeterminate
+              ? undefined
+              : { transform: `translateX(-${100 - (clampedValue ?? 0)}%)` }
+          }
+        />
+      </ProgressPrimitive.Root>
+    </div>
+  );
+});
+
+Progress.displayName = "Progress";
+
+/* ── Exports ─────────────────────────────────────────────────────────────── */
+
+export { Progress, progressTrackVariants, progressFillVariants };

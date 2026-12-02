@@ -1,17 +1,10 @@
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { YugiohDescriptionTextColor, YugiohDescriptionTextSize } from "@/lib/types";
-import { Label } from "@/components/ui/warcraftcn/label";
 import { YUGIOH_DESCRIPTION_STATS_BOX_COLORS } from "@/lib/constants";
 import type { YugiohDescriptionStatsBoxColor } from "@/lib/types";
-import { Checkbox } from "@/components/ui/warcraftcn/checkbox";
-import { useFactionStore } from "@/lib/faction-store";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 const BOX_COLOR_LABELS: Partial<Record<YugiohDescriptionStatsBoxColor | "auto" | "void", string>> =
   {
@@ -60,22 +53,20 @@ export function CardMakerDescriptionFields(props: {
     descriptionType,
     onDescriptionTypeChange,
   } = props;
-  const faction = useFactionStore().faction;
 
   return (
-    <div className="flex flex-col space-y-2">
+    <fieldset className="space-y-4 rounded-md border p-3 sm:p-4 items-center flex flex-wrap gap-4">
+      <legend>Configuracion de texto</legend>
       {!isSecondaryTemplate && (
         <Checkbox
-          faction={faction}
           id="cm-show-description"
           checked={showDescription}
           onCheckedChange={onShowDescriptionChange}
-        >
-          Mostrar descripción en la vista previa
-        </Checkbox>
+          label="Mostrar descripción en la vista previa"
+          />
       )}
       {isSecondaryTemplate ? null : (
-        <>
+        <div className="flex flex-col gap-2">
           <Label className="text-sm font-medium" htmlFor="cm-box-color">
             Color del recuadro de descripción/estadísticas
           </Label>
@@ -96,10 +87,10 @@ export function CardMakerDescriptionFields(props: {
               ))}
             </SelectContent>
           </Select>
-        </>
+        </div>
       )}
       {!isSecondaryTemplate && !["void", "void-inverse"].includes(descriptionType) && (
-        <div className="space-y-2">
+        <div className="space-y-2 flex flex-col gap-2">
           <Label className="text-sm font-medium" htmlFor="cm-description-opacity">
             Opacidad de la imagen de descripción
           </Label>
@@ -128,7 +119,7 @@ export function CardMakerDescriptionFields(props: {
         </div>
       )}
       {!isSecondaryTemplate && (
-        <div className="space-y-2 min-w-0">
+        <div className="space-y-2 min-w-0 flex flex-col gap-2">
           <Label className="text-sm font-medium" htmlFor="cm-description-text-size">
             Tamaño del texto
           </Label>
@@ -149,6 +140,7 @@ export function CardMakerDescriptionFields(props: {
           </Select>
         </div>
       )}
+      <div className="flex flex-col gap-2 w-full flex-1">
       <Label className="text-sm font-medium" htmlFor="cm-description">
         {label}
       </Label>
@@ -160,7 +152,8 @@ export function CardMakerDescriptionFields(props: {
         placeholder={placeholder}
         rows={5}
         className="w-full resize-none max-h-20"
-      />
-    </div>
+        />
+      </div>
+    </fieldset>
   );
 }

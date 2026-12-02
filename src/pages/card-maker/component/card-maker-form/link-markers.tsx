@@ -1,9 +1,8 @@
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import type { LinkMarker, YugiohCardDraft } from "@/lib/types";
 import type { SetDraftField } from "./types";
 import { clampInt } from "./utils";
-import { Label } from "@/components/ui/warcraftcn/label";
+import { Input, Label } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 
 const LINK_MARKERS: LinkMarker[] = [
   "Top-Left",
