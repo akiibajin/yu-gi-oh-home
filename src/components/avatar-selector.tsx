@@ -64,7 +64,7 @@ export function AvatarSelector({ selectedAvatar, onSelectAvatar }: AvatarSelecto
             <img
               src={avatar.image}
               alt={avatar.name}
-              className="mx-auto h-25 w-full object-contain sm:h-16"
+              className="mx-auto h-30 w-full object-contain sm:h-35"
             />
             <div className="mt-1 hidden md:block truncate text-center text-[11px] font-medium sm:text-xs">
               {avatar.name}

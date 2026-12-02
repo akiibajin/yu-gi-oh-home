@@ -5,7 +5,7 @@ import { loadDeckCardsFromYdkFile } from "@/lib/tauri/decks";
 import { downloadImageBlob } from "@/lib/tauri/download-image";
 import type { YugiohCardDraft } from "@/lib/types";
 import useCardStore from "@/pages/card-maker/state";
-import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -330,11 +330,11 @@ export function DeckImporterForm(props: DeckImporterFormProps) {
   };
   return (
     <>
-      <Card className="w-full">
+      <Card className="w-full flex flex-col max-h-[calc(100%-4rem)] flex-1 min-w-0">
         <CardHeader>
           <CardTitle>Importar mazo (.ydk)</CardTitle>
         </CardHeader>
-        <CardBody className="space-y-4 pl-6 pr-10 pb-6">
+        <CardBody className="min-w-0 overflow-auto flex flex-col gap-2 max-h-[30dvh] md:flex-1 lg:max-h-full">
           <div className="space-y-2">
             <Label className="text-sm font-medium" htmlFor="deck-ydk">
               Archivo del mazo
@@ -433,25 +433,6 @@ export function DeckImporterForm(props: DeckImporterFormProps) {
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Button type="button" onClick={run} disabled={!file || running || locked}>
-              {running ? "Ejecutando..." : "Ejecutar y exportar"}
-            </Button>
-            {running && progress ? (
-              <div className="space-y-1.5">
-                <Progress
-                  value={progress.total > 0 ? (progress.current / progress.total) * 100 : 0}
-                  aria-label="Progreso de exportación"
-                />
-                <div className="text-xs text-muted-foreground">
-                  {progress.current}/{progress.total} cartas
-                  {progress.failures ? ` (${progress.failures} fallidas)` : ""}
-                </div>
-              </div>
-            ) : null}
-            {status ? <div className="text-sm text-muted-foreground">{status}</div> : null}
-          </div>
-
           {lastResult ? (
             <div className="space-y-1 text-sm">
               <div>
@@ -490,6 +471,24 @@ export function DeckImporterForm(props: DeckImporterFormProps) {
             </div>
           ) : null}
         </CardBody>
+        <CardFooter className="w-full flex justify-around">
+            <Button type="button" onClick={run} disabled={!file || running || locked}>
+              {running ? "Ejecutando..." : "Ejecutar y exportar"}
+            </Button>
+            {running && progress ? (
+              <div className="space-y-1.5 w-full flex-1">
+                <Progress
+                  value={progress.total > 0 ? (progress.current / progress.total) * 100 : 0}
+                  aria-label="Progreso de exportación"
+                />
+                <div className="text-xs text-muted-foreground">
+                  {progress.current}/{progress.total} cartas
+                  {progress.failures ? ` (${progress.failures} fallidas)` : ""}
+                </div>
+              </div>
+            ) : null}
+            {status ? <div className="text-sm text-muted-foreground">{status}</div> : null}
+        </CardFooter>
       </Card>
     </>
   );

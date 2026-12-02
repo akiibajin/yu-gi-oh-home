@@ -30,8 +30,6 @@ export function LobbyPlayerCard({
   const isEliminated = clamped === 0;
   const isEmergency = clamped > 0 && clamped <= 2000;
 
-  // The guest flow stores the avatar name as `player_name`. For backwards
-  // compatibility (or old lobbies), we also try `avatar_url`.
   const avatar = getSafeAvatarImages(player.player_name || player.avatar_url);
   const currentPlayerImage =
     clamped > 2000
@@ -76,8 +74,8 @@ export function LobbyPlayerCard({
       <CardBody className="p-3 pt-0">
         <div>
           <LifePointsCounter
-            strokeWidth={isMobile ? 12 : 18}
-            size={isMobile ? 120 : 250}
+            strokeWidth={isMobile ? 15 : 18}
+            size={isMobile ? 200 : 250}
             value={clamped}
             isEmergency={isEmergency}
             max={maxLifePoints}
@@ -91,8 +89,8 @@ export function LobbyPlayerCard({
     <div className="flex justify-center items-center w-full flex-col">
       <FlipNumberComponent number={clamped} />
       <LifePointsCounter
-        strokeWidth={isMobile ? 12 : 18}
-        size={isMobile ? 120 : 250}
+        strokeWidth={isMobile ? 15 : 18}
+        size={isMobile ? 200 : 250}
         value={clamped}
         isEmergency={isEmergency}
         max={maxLifePoints}

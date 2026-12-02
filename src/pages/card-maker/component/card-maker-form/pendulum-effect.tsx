@@ -8,7 +8,7 @@ export function CardMakerPendulumEffect(props: {
 }) {
   const { value, onInput } = props;
   return (
-    <div className="space-y-2">
+    <div className="flex-1 w-full flex gap-2 flex-col">
       <Label className="text-sm font-medium" htmlFor="cm-pendulum-description">
         Efecto Péndulo
       </Label>

@@ -5,8 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardBody,
-  CardDescription,
   CardHeader,
+  CardMeta,
   CardTitle,
 } from "@/components/ui/card";
 import { createLobby } from "@/lib/lobby";
@@ -44,21 +44,21 @@ export default function CreateLobby() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-full p-4">
+    <div className="flex items-center justify-center min-h-full flex-1 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="px-0 pt-0">
-          <div className="flex items-center gap-3 mb-2">
+          <CardTitle className="flex items-center gap-3">
             <CrownIcon className="w-6 h-6 text-amber-400" />
             <CardTitle>Crear una sala</CardTitle>
-            <Badge variant="default">
-              Anfitrión
-            </Badge>
-          </div>
-          <CardDescription className="px-0">
-            Crea una sala nueva e invita a otros a unirse
-          </CardDescription>
+          </CardTitle>
+          <Badge variant="default">
+            Anfitrión
+          </Badge>
         </CardHeader>
-        <CardBody className="p-6 md:p-8">
+        <CardBody>
+          <CardMeta className="px-0">
+            Crea una sala nueva e invita a otros a unirse
+          </CardMeta>
           <div className="space-y-5 mt-6">
             {error && (
               <div className="p-3 bg-red-950/30 border border-red-900/50 rounded-lg">
@@ -69,7 +69,7 @@ export default function CreateLobby() {
             <Button onClick={handleCreateLobby} disabled={loading} className="w-full">
               {loading ? "Creando..." : "Crear sala"}
             </Button>
-            <Link to={"/lobby/json"}>
+            <Link to={"/lobby/"}>
               <Button className="w-full text-sm md:text-base truncate">
                 Unirse a una sala existente
               </Button>

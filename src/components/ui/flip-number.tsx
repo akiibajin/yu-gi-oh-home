@@ -6,7 +6,7 @@ interface FlipNumberProps {
 }
 
 const FlipNumberComponent: FC<FlipNumberProps> = ({ number }) => {
-  return <NumberFlow value={number} />;
+  return <NumberFlow value={number} className="text-lg" />;
 };
 
 export default FlipNumberComponent;

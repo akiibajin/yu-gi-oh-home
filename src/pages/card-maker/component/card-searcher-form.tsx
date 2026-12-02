@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { fetchYgoprodeckCardInfo, type YgoprodeckCard } from "@/lib/tauri/ygoprodeck";
-import { fetchWikiCardData, fetchSpanishNameAndLore, type WikiCardData } from "@/lib/tauri/fandom";
+import { fetchSpanishNameAndLore } from "@/lib/tauri/fandom";
 import { downloadImageBlob } from "@/lib/tauri/download-image";
 import { canInvokeTauri } from "@/lib/tauri/can-invoke-tauri";
 import useCardStore from "@/pages/card-maker/state";
@@ -123,13 +123,6 @@ export function CardSearcherForm() {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [applying, setApplying] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
-
-  const [wikiName, setWikiName] = useState("");
-  const [wikiLoading, setWikiLoading] = useState(false);
-  const [wikiError, setWikiError] = useState<string | null>(null);
-  const [wikiPreviewUrl, setWikiPreviewUrl] = useState<string | null>(null);
-  const [wikiCardData, setWikiCardData] = useState<WikiCardData | null>(null);
-  const [useAnimeEffect, setUseAnimeEffect] = useState(false);
   const draft = useCardStore().card;
   const setCard = useCardStore().setCard;
 
@@ -230,6 +223,7 @@ export function CardSearcherForm() {
 
       try {
         const es = await fetchSpanishNameAndLore(englishName);
+        console.log({ es })
         if (es) {
           setCard({
             name: es.name,
@@ -247,220 +241,12 @@ export function CardSearcherForm() {
     }
   };
 
-  const fetchFromWiki = async () => {
-    const name = wikiName.trim();
-    if (!name) return;
-
-    const slug = name.replace(/ /g, "_");
-    const url = `https://yugioh.fandom.com/es/wiki/${encodeURIComponent(slug)}`;
-
-    setWikiLoading(true);
-    setWikiError(null);
-    setWikiCardData(null);
-    setWikiPreviewUrl(null);
-    setUseAnimeEffect(false);
-
-    try {
-      const data = await fetchWikiCardData(url);
-      if (!data) {
-        setWikiError("No se pudo obtener datos de la wiki.");
-        return;
-      }
-      setWikiCardData(data);
-      setWikiPreviewUrl(data.image_url ?? null);
-    } catch (e) {
-      setWikiError(e instanceof Error ? e.message : "Error al conectar con la wiki.");
-    } finally {
-      setWikiLoading(false);
-    }
-  };
-
-  const applyWikiCard = async () => {
-    const data = wikiCardData;
-    if (!data) return;
-
-    setApplying(true);
-    try {
-      const currentDraft = { ...draft };
-      const cardType: YugiohCardType =
-        data.card_type === "Spell"
-          ? "Spell"
-          : data.card_type === "Trap"
-            ? "Trap"
-            : data.card_type === "Field"
-              ? "Field"
-              : "Monster";
-
-      const isPendulum = data.card_type?.includes("Pendulum") ?? false;
-      const isEffect = data.card_type?.includes("Effect") ?? false;
-      const isFusion = data.card_type?.includes("Fusion") ?? false;
-      const isSynchro = data.card_type?.includes("Synchro") ?? false;
-      const isXyz = data.card_type?.includes("Xyz") ?? false;
-      const isLink = data.card_type?.includes("Link") ?? false;
-      const isRitual = data.card_type?.includes("Ritual") ?? false;
-      const isToken = data.card_type?.includes("Token") ?? false;
-
-      const attributeMap: Record<string, YugiohCardAttribute> = {
-        DARK: "DARK",
-        OSCURIDAD: "DARK",
-        LIGHT: "LIGHT",
-        LUZ: "LIGHT",
-        EARTH: "EARTH",
-        TIERRA: "EARTH",
-        WATER: "WATER",
-        AGUA: "WATER",
-        FIRE: "FIRE",
-        FUEGO: "FIRE",
-        WIND: "WIND",
-        VIENTO: "WIND",
-        DIVINE: "DIVINE",
-        DIVINIDAD: "DIVINE",
-      };
-
-      const attribute = data.attribute
-        ? (attributeMap[data.attribute.toUpperCase()] ?? currentDraft.attribute)
-        : currentDraft.attribute;
-
-      const level = data.level ? Number.parseInt(data.level, 10) : currentDraft.stats!.level;
-      const atk = data.atk ?? currentDraft.stats!.atk;
-      const def = data.def ?? currentDraft.stats!.def;
-      const scale = data.scale ? Number.parseInt(data.scale, 10) : currentDraft.scale;
-
-      let img: Blob | string | null = null;
-      if (data.image_url) {
-        img = (await fetchImageAsBlob(data.image_url)) ?? data.image_url;
-      }
-
-      const description = useAnimeEffect
-        ? (data.anime_effect ?? data.description ?? currentDraft.description)
-        : (data.description ?? currentDraft.description);
-      const pendulumEffect = data.pendulum_effect ?? currentDraft.pendulumDescription;
-
-      const subTypeMap: Record<string, MonsterType> = {
-        Dragón: "Dragon",
-        Dragon: "Dragon",
-        "Lanzador de Conjuros": "Spellcaster",
-        Spellcaster: "Spellcaster",
-        Guerrero: "Warrior",
-        Warrior: "Warrior",
-        Bestia: "Beast",
-        Beast: "Beast",
-        "Bestia Alada": "Winged Beast",
-        "Winged Beast": "Winged Beast",
-        Máquina: "Machine",
-        Machine: "Machine",
-        Demonio: "Fiend",
-        Fiend: "Fiend",
-        Fairy: "Fairy",
-        Hada: "Fairy",
-        Zombie: "Zombie",
-        Insecto: "Insect",
-        Insect: "Insect",
-        Reptil: "Reptile",
-        Reptile: "Reptile",
-        Pez: "Fish",
-        Fish: "Fish",
-        "Serpiente Mariana": "Sea Serpent",
-        "Sea Serpent": "Sea Serpent",
-        Roca: "Rock",
-        Rock: "Rock",
-        Planta: "Plant",
-        Plant: "Plant",
-        Piro: "Pyro",
-        Pyro: "Pyro",
-        Trueno: "Thunder",
-        Thunder: "Thunder",
-        Aqua: "Aqua",
-        Psiquico: "Psychic",
-        Psychic: "Psychic",
-        Wyrm: "Wyrm",
-        Ciberso: "Cyberse",
-        Cyberse: "Cyberse",
-        Dinosaurio: "Dinosaur",
-        Dinosaur: "Dinosaur",
-        "Bestia divina": "Divine-Beast",
-        Galaxia: "Galaxy",
-        Galaxy: "Galaxy",
-      };
-
-      const spellTypeMap: Record<string, YugiohSpellType> = {
-        Normal: "Normal",
-        Continua: "Continuous",
-        Equipamiento: "Equip",
-        Equip: "Equip",
-        Rápida: "Quick-Play",
-        "De juego rápido": "Quick-Play",
-        "Quick-Play": "Quick-Play",
-        Ritual: "Ritual",
-        Campo: "Normal",
-        Field: "Normal",
-      };
-
-      const trapTypeMap: Record<string, YugiohTrapType> = {
-        Normal: "Normal",
-        Continua: "Continuous",
-        Continuous: "Continuous",
-        Contadora: "Counter",
-        Counter: "Counter",
-      };
-
-      const monsterTypeMap = (): YugiohMonsterType | undefined => {
-        if (isPendulum) {
-          if (isFusion) return "Pendulum Fusion";
-          if (isSynchro) return "Pendulum Synchro";
-          if (isXyz) return "Pendulum Xyz";
-          if (isRitual) return "Pendulum Ritual";
-          return "Pendulum Effect";
-        }
-        if (isLink) return "Link";
-        if (isXyz) return "Xyz";
-        if (isSynchro) return "Synchro";
-        if (isFusion) return "Fusion";
-        if (isRitual) return "Ritual";
-        if (isEffect) return "Effect";
-        if (isToken) return "Token";
-        return "Normal";
-      };
-
-      setCard({
-        ...currentDraft,
-        name: data.name ?? currentDraft.name,
-        cardType,
-        attribute,
-        monsterType: cardType === "Monster" ? monsterTypeMap() : currentDraft.monsterType,
-        subType:
-          cardType === "Monster" && data.race
-            ? (subTypeMap[data.race] ?? (data.race as MonsterType))
-            : currentDraft.subType,
-        spellType:
-          cardType === "Spell" && data.card_sub_type
-            ? (spellTypeMap[data.card_sub_type] ?? currentDraft.spellType)
-            : currentDraft.spellType,
-        trapType:
-          cardType === "Trap" && data.card_sub_type
-            ? (trapTypeMap[data.card_sub_type] ?? currentDraft.trapType)
-            : currentDraft.trapType,
-        description,
-        pendulumDescription: isPendulum ? pendulumEffect : currentDraft.pendulumDescription,
-        stats: {
-          level: isNaN(level) ? currentDraft.stats!.level : level,
-          atk: atk ?? currentDraft.stats!.atk,
-          def: def ?? currentDraft.stats!.def,
-        },
-        scale: isNaN(scale as number) ? currentDraft.scale : scale,
-        img,
-      });
-    } finally {
-      setApplying(false);
-    }
-  };
-
   return (
-    <Card className="w-full">
+    <Card className="w-full flex flex-col max-h-[calc(100%-4rem)] flex-1 min-w-0">
       <CardHeader>
         <CardTitle>Buscar carta</CardTitle>
       </CardHeader>
-      <CardBody className="space-y-4 pl-6 pr-10 pb-6">
+      <CardBody className="min-w-0 overflow-auto flex flex-col gap-2 max-h-[30dvh] md:flex-1 lg:max-h-full">
         <div ref={containerRef} className="relative">
           <div className="flex gap-2">
             <Input
@@ -539,7 +325,7 @@ export function CardSearcherForm() {
             {selectedCard.card_images && selectedCard.card_images.length > 1 ? (
               <div className="flex flex-wrap justify-center gap-2">
                 {selectedCard.card_images.map((img, idx) => {
-                  const thumb = img.image_url_small ?? img.image_url_cropped ?? img.image_url;
+                  const thumb = img.image_url_cropped ?? img.image_url;
                   const preview = img.image_url_cropped ?? img.image_url;
                   return (
                     <button
@@ -600,89 +386,6 @@ export function CardSearcherForm() {
             </div>
           </div>
         )}
-
-        <div className="border-t pt-4">
-          <div className="text-sm font-medium mb-2">Buscar en Wiki Fandom</div>
-          <div className="flex gap-2">
-            <Input
-              type="text"
-              value={wikiName}
-              onInput={(e) => setWikiName(e.currentTarget.value)}
-              placeholder="Nombre de la carta en español..."
-              className="flex-1"
-              disabled={wikiLoading}
-            />
-            <Button
-              type="button"
-              onClick={() => void fetchFromWiki()}
-              disabled={wikiLoading || !wikiName.trim()}
-            >
-              {wikiLoading ? "Cargando..." : "Obtener"}
-            </Button>
-          </div>
-          {wikiError ? <div className="mt-2 text-xs text-red-500">{wikiError}</div> : null}
-          {wikiCardData ? (
-            <div className="mt-3 flex flex-col items-center gap-2 rounded-md border p-3">
-              {wikiPreviewUrl ? (
-                <img
-                  src={wikiPreviewUrl}
-                  alt={wikiCardData.name ?? "Carta"}
-                  className="w-32 rounded shadow"
-                />
-              ) : null}
-              <div className="text-center">
-                <div className="font-medium text-sm">
-                  {wikiCardData.name}
-                  {wikiCardData.english_name ? ` (${wikiCardData.english_name})` : ""}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {wikiCardData.card_type}
-                  {wikiCardData.race ? ` · ${wikiCardData.race}` : ""}
-                  {wikiCardData.card_sub_type ? ` · ${wikiCardData.card_sub_type}` : ""}
-                  {wikiCardData.attribute ? ` · ${wikiCardData.attribute}` : ""}
-                  {wikiCardData.atk ? ` · ATK/${wikiCardData.atk}` : ""}
-                  {wikiCardData.def ? ` · DEF/${wikiCardData.def}` : ""}
-                  {wikiCardData.level ? ` · Nivel ${wikiCardData.level}` : ""}
-                  {wikiCardData.scale ? ` · Escala ${wikiCardData.scale}` : ""}
-                </div>
-                {wikiCardData.description ? (
-                  <div className="mt-1 text-xs text-muted-foreground max-w-xs line-clamp-3">
-                    {useAnimeEffect && wikiCardData.anime_effect
-                      ? wikiCardData.anime_effect
-                      : wikiCardData.description}
-                  </div>
-                ) : null}
-                {wikiCardData.pendulum_effect ? (
-                  <div className="mt-1 text-xs text-muted-foreground max-w-xs line-clamp-3 italic">
-                    <span className="font-medium not-italic">Efecto Péndulo: </span>
-                    {wikiCardData.pendulum_effect}
-                  </div>
-                ) : null}
-              </div>
-              {wikiCardData.anime_effect ? (
-                <div className="flex gap-1">
-                  <Button
-                    type="button"
-                    onClick={() => setUseAnimeEffect(false)}
-                    className={!useAnimeEffect ? "bg-accent/50" : ""}
-                  >
-                    Original
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => setUseAnimeEffect(true)}
-                    className={useAnimeEffect ? "bg-accent/50" : ""}
-                  >
-                    Anime
-                  </Button>
-                </div>
-              ) : null}
-              <Button type="button" onClick={() => void applyWikiCard()} disabled={applying}>
-                {applying ? "Aplicando..." : "Usar esta carta"}
-              </Button>
-            </div>
-          ) : null}
-        </div>
       </CardBody>
     </Card>
   );

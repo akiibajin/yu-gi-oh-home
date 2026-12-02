@@ -5,6 +5,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { CardMakerPendulumEffect } from "./pendulum-effect";
+import { SetDraftField } from "./types";
+import { splitPendulumDescription } from "@/lib/split-pendulum-description";
 
 const BOX_COLOR_LABELS: Partial<Record<YugiohDescriptionStatsBoxColor | "auto" | "void", string>> =
   {
@@ -33,8 +36,11 @@ export function CardMakerDescriptionFields(props: {
   label: string;
   value: string;
   onInput: (value: string) => void;
+  pendulumDescription?: string;
   placeholder: string;
+  isPendulum: boolean;
   isSecondaryTemplate: boolean;
+  setDraftField: SetDraftField;
   descriptionType: YugiohDescriptionStatsBoxColor;
   onDescriptionTypeChange: (value: YugiohDescriptionStatsBoxColor) => void;
 }) {
@@ -49,10 +55,22 @@ export function CardMakerDescriptionFields(props: {
     value,
     onInput,
     placeholder,
+    isPendulum,
     isSecondaryTemplate,
+    pendulumDescription,
     descriptionType,
+    setDraftField,
     onDescriptionTypeChange,
   } = props;
+
+  const onPendulumEffectInput = (value: string) => {
+    setDraftField("pendulumDescription", value);
+    const currentDescription = value;
+    if (!currentDescription) return;
+    const split = splitPendulumDescription(currentDescription);
+    if (!split.didSplit) return;
+    setDraftField("description", split.monsterDescription);
+  };
 
   return (
     <fieldset className="space-y-4 rounded-md border p-3 sm:p-4 items-center flex flex-wrap gap-4">
@@ -66,7 +84,7 @@ export function CardMakerDescriptionFields(props: {
           />
       )}
       {isSecondaryTemplate ? null : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col flex-1/6 gap-2">
           <Label className="text-sm font-medium" htmlFor="cm-box-color">
             Color del recuadro de descripción/estadísticas
           </Label>
@@ -90,7 +108,7 @@ export function CardMakerDescriptionFields(props: {
         </div>
       )}
       {!isSecondaryTemplate && !["void", "void-inverse"].includes(descriptionType) && (
-        <div className="space-y-2 flex flex-col gap-2">
+        <div className="space-y-2 flex flex-col flex-1/3 gap-2">
           <Label className="text-sm font-medium" htmlFor="cm-description-opacity">
             Opacidad de la imagen de descripción
           </Label>
@@ -119,7 +137,7 @@ export function CardMakerDescriptionFields(props: {
         </div>
       )}
       {!isSecondaryTemplate && (
-        <div className="space-y-2 min-w-0 flex flex-col gap-2">
+        <div className="space-y-2 min-w-0 flex flex-col flex-1/6 gap-2">
           <Label className="text-sm font-medium" htmlFor="cm-description-text-size">
             Tamaño del texto
           </Label>
@@ -140,7 +158,7 @@ export function CardMakerDescriptionFields(props: {
           </Select>
         </div>
       )}
-      <div className="flex flex-col gap-2 w-full flex-1">
+      <div className="flex flex-col m-0 gap-2 w-full flex-1">
       <Label className="text-sm font-medium" htmlFor="cm-description">
         {label}
       </Label>
@@ -154,6 +172,12 @@ export function CardMakerDescriptionFields(props: {
         className="w-full resize-none max-h-20"
         />
       </div>
+      {isPendulum && (
+        <CardMakerPendulumEffect
+          onInput={onPendulumEffectInput}
+          value={pendulumDescription ?? ""}
+        />
+      )}
     </fieldset>
   );
 }

@@ -4,14 +4,25 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { closeLobby, getActiveLobbies, getHostPlayer, type Lobby } from "@/lib/lobby";
-import { RefreshCwIcon, ShieldIcon, UsersIcon, CrownIcon } from "lucide-react";
+import { RefreshCwIcon, ShieldIcon, UsersIcon, MonitorPlayIcon, UserIcon } from "lucide-react";
 
 export default function LobbyIndex() {
   const navigate = useNavigate();
   const [lobbies, setLobbies] = useState<Lobby[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [closeDialogOpen, setCloseDialogOpen] = useState(false);
+  const [closeTargetId, setCloseTargetId] = useState<string | null>(null);
+  const [closingLobby, setClosingLobby] = useState(false);
 
   const loadLobbies = async () => {
     setLoading(true);
@@ -25,19 +36,31 @@ export default function LobbyIndex() {
     void loadLobbies();
   }, []);
 
-  const handleCloseLobby = async (lobbyId: string) => {
-    const confirmed = confirm("¿Cerrar esta sala para todos?");
-    if (!confirmed) return;
-
-    const ok = await closeLobby(lobbyId);
-    if (!ok) {
-      setError("No se pudo cerrar la sala. Inténtalo de nuevo.");
-      return;
-    }
-
-    setLobbies((prev) => prev.filter((lobby) => lobby.id !== lobbyId));
+  const handleCloseLobby = (lobbyId: string) => {
+    setCloseTargetId(lobbyId);
+    setCloseDialogOpen(true);
   };
 
+  const confirmCloseLobby = async () => {
+    if (!closeTargetId || closingLobby) return;
+    setClosingLobby(true);
+    try {
+      const ok = await closeLobby(closeTargetId);
+      if (!ok) {
+        setError("No se pudo cerrar la sala. Inténtalo de nuevo.");
+        return;
+      }
+
+      setLobbies((prev) => prev.filter((lobby) => lobby.id !== closeTargetId));
+      setCloseDialogOpen(false);
+      setCloseTargetId(null);
+    } finally {
+      setClosingLobby(false);
+    }
+  };
+  const handleEnterAsGuest = async (lobbyCode: string) => {
+     await navigate(`/lobby/join?code=${lobbyCode}`)
+  }
   const handleEnterAsHost = async (lobby: Lobby) => {
     // Get the host player for this lobby
     const hostPlayer = await getHostPlayer(lobby.id);
@@ -54,7 +77,7 @@ export default function LobbyIndex() {
   return (
     <div className="space-y-6 flex size-full flex-1 items-center justify-center">
       <Card>
-        <CardHeader className="px-0 pt-0 pb-6">
+        <CardHeader className="px-0 pt-0">
           <div className="items-start lg:items-center flex justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
               <ShieldIcon className="w-6 h-6 text-amber-400" />
@@ -67,7 +90,7 @@ export default function LobbyIndex() {
             </Button>
           </div>
         </CardHeader>
-        <CardBody className="px-1 flex flex-col md:p-8 min-w-3xs md:min-w-sm lg:min-w-2xl">
+        <CardBody className="flex flex-col gap-4 lg:gap-6 md:p-8 min-w-3xs md:min-w-sm lg:min-w-2xl">
           {error && (
             <div className="p-4 bg-red-950/30 border border-red-900/50 rounded-lg">
               <Badge variant="danger" className="mb-2">
@@ -119,8 +142,16 @@ export default function LobbyIndex() {
                   className="w-full"
                   onClick={() => handleEnterAsHost(lobby)}
                 >
-                  <CrownIcon className="w-4 h-4 mr-2" />
-                  Entrar como anfitrión
+                  <MonitorPlayIcon className="w-4 h-4 mr-2" />
+                  Entrar como Marcador
+                </Button>
+                <Button
+                  variant="primary"
+                  className="w-full"
+                  onClick={() => handleEnterAsGuest(lobby.lobby_code)}
+                >
+                  <UserIcon className="w-4 h-4 mr-2" />
+                  Entrar como Jugador
                 </Button>
                 <Button
                   variant="secondary"
@@ -134,6 +165,32 @@ export default function LobbyIndex() {
           ))}
         </CardBody>
       </Card>
+
+      <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cerrar sala</DialogTitle>
+            <DialogDescription>¿Seguro que quieres cerrar esta sala para todos?</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              onClick={() => setCloseDialogOpen(false)}
+              disabled={closingLobby}
+              type="button"
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={confirmCloseLobby}
+              disabled={closingLobby}
+              type="button"
+            >
+              {closingLobby ? "Cerrando..." : "Cerrar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

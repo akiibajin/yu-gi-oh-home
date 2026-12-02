@@ -13,6 +13,7 @@
     "windows": [
       {
         "title": "yu-gi-oh calc and maker",
+        "dragDropEnabled": false,
         "width": 1280,
         "height": 1280,
         "maximized": true

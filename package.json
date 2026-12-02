@@ -33,6 +33,7 @@
     "@tauri-apps/plugin-updater": "~2.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@uidotdev/usehooks": "^2.4.1",
     "@zumer/snapdom": "^3.7.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

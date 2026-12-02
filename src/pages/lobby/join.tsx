@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,8 @@ import { toast } from "sonner";
 export default function JoinLobby() {
   const isDev = import.meta.env.DEV;
   const navigate = useNavigate();
-  const [lobbyCode, setLobbyCode] = useState("");
+  const [search] = useSearchParams()
+  const [lobbyCode, setLobbyCode] = useState(search.get("code") ?? "");
   const [selectedAvatar, setSelectedAvatar] = useState(Object.keys(PLAYERS_IMAGES)[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -126,9 +127,9 @@ export default function JoinLobby() {
     if (error) toast(error);
   }, [error]);
   return (
-    <div className="flex flex-1 size-full items-center justify-center sm:p-4 pb-[env(safe-area-inset-bottom)]">
+    <div className="flex flex-1 flex-col lg:flex-row size-full items-center gap-4 justify-center sm:p-4">
       <Card className="w-full max-h-[95%] lg:max-h-[98%] lg:gap-0 md:max-w-xl lg:max-w-2xl">
-        <CardHeader className="px-0 pt-0">
+        <CardHeader>
           <div className="flex items-center gap-3 mb-2">
             <UsersIcon className="w-6 h-6 text-amber-400" />
             <CardTitle>Unirse a una sala</CardTitle>
@@ -137,7 +138,7 @@ export default function JoinLobby() {
             </Badge>
           </div>
         </CardHeader>
-        <CardBody className="px-2 md:p-8 overflow-auto">
+        <CardBody className="overflow-auto">
           <div className="space-y-5 flex flex-col">
             <p>
               Personaje seleccionado: <span className="text-amber-200">{selectedAvatar}</span>
@@ -170,48 +171,14 @@ export default function JoinLobby() {
                   variant="primary"
                   onClick={() => setShowScanner(true)}
                   disabled={loading}
-                  className="size-15 mx-auto my-auto"
                   type="button"
                 >
-                  <QrCodeIcon className="h-4 w-4" />
+                  <QrCodeIcon className="size-6" />
                 </Button>
               </div>
             </div>
 
             <AvatarSelector selectedAvatar={selectedAvatar} onSelectAvatar={setSelectedAvatar} />
-
-            {loadingSlots ? (
-              <div className="text-sm text-amber-200/70">Buscando cupos inactivos...</div>
-            ) : null}
-            {slotsError ? <div className="text-sm text-red-200">{slotsError}</div> : null}
-            {inactiveSlots.length > 0 ? (
-              <div className="space-y-3 rounded-lg border border-amber-900/30 bg-black/20 p-3">
-                <div className="text-sm text-amber-200/70">
-                  Cupos inactivos disponibles (reingresar):
-                </div>
-                <div className="grid grid-cols-1 gap-2">
-                  {inactiveSlots.map((p) => {
-                    const avatar = getSafeAvatarImages(p.player_name || p.avatar_url);
-                    return (
-                      <Button
-                        key={p.id}
-                        variant="primary"
-                        onClick={() => handleReclaimSlot(p.id)}
-                        disabled={loading}
-                        className="w-auto py-2 gap-3"
-                      >
-                        <img
-                          src={avatar.standing}
-                          alt={p.player_name}
-                          className="h-10 w-10 object-contain"
-                        />
-                        <span className="truncate">{p.player_name}</span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
           </div>
         </CardBody>
         <CardFooter className="flex flex-col xl:flex-row pt-0 gap-2">
@@ -223,11 +190,51 @@ export default function JoinLobby() {
             {loading ? "Uniéndose..." : "Unirse a la sala"}
           </Button>
           <Link to={"/lobby/create"}>
-            <Button className="w-full lg:w-auto text-[10px]">Crear una sala nueva</Button>
+            <Button variant="secondary" className="w-full lg:w-auto text-[10px]">Crear una sala nueva</Button>
           </Link>
         </CardFooter>
       </Card>
-
+      <Card>
+        <CardHeader>
+          <CardTitle>
+             Lista de Usuarios inactivos
+          </CardTitle>
+        </CardHeader>
+        <CardBody>
+          {loadingSlots ? (
+            <div className="text-sm text-amber-200/70">Buscando cupos inactivos...</div>
+          ) : null}
+          {slotsError ? <div className="text-sm text-red-200">{slotsError}</div> : null}
+          {inactiveSlots.length > 0 ? (
+            <div className="space-y-3 rounded-lg border border-amber-900/30 bg-black/20 p-3">
+              <div className="text-sm text-amber-200/70">
+                Cupos inactivos disponibles (reingresar):
+              </div>
+              <div className="grid grid-cols-1 gap-2">
+                {inactiveSlots.map((p) => {
+                  const avatar = getSafeAvatarImages(p.player_name || p.avatar_url);
+                  return (
+                    <Button
+                      key={p.id}
+                      variant="primary"
+                      onClick={() => handleReclaimSlot(p.id)}
+                      disabled={loading}
+                      className="w-auto py-2 gap-3"
+                    >
+                      <img
+                        src={avatar.standing}
+                        alt={p.player_name}
+                        className="h-10 w-10 object-contain"
+                      />
+                      <span className="truncate">{p.player_name}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </CardBody>
+      </Card>
       {showScanner && <QRScanner onScan={handleQRScan} onClose={() => setShowScanner(false)} />}
     </div>
   );

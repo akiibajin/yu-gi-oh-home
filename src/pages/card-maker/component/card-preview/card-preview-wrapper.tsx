@@ -1,30 +1,19 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CardPreview } from "../card-preview";
-import { useEffect, useState } from "react";
+import { useLocalStorage } from "@uidotdev/usehooks"
 
 type CardSize = "large" | "standard";
 
-const STORAGE_KEY = "card-maker.card-size";
+const STORAGE_KEY = "card-size";
 
-function getStoredSize(): CardSize {
-  if (typeof window === "undefined") return "standard";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "standard" || stored === "large") return stored;
-  return "standard";
-}
 
 export function CardPreviewWrapper() {
-  const [size, setSize] = useState<CardSize>(getStoredSize);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(STORAGE_KEY, size);
-  }, [size]);
+  const [size, setSize] = useLocalStorage<{value: CardSize}>(STORAGE_KEY, {value: "standard"});
 
   return (
     <Tabs
-      value={size}
-      onValueChange={(value) => setSize(value as CardSize)}
+      value={size.value}
+      onValueChange={(value: CardSize) => setSize({ value })}
       className="space-y-2"
     >
       <TabsList variant="pill">
@@ -35,7 +24,7 @@ export function CardPreviewWrapper() {
           Magic
         </TabsTrigger>
       </TabsList>
-      <CardPreview size={size} />
+      <CardPreview size={size.value} />
     </Tabs>
   );
 }

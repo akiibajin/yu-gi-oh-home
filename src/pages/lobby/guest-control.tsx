@@ -17,7 +17,7 @@ import {
 import { initDuelSfx, playLifePointsChangeSfx } from "@/lib/sfx";
 import { Timer } from "@/components/timer";
 import { MatchTracker } from "@/components/match-tracker";
-import { TrophyIcon, XCircleIcon } from "lucide-react";
+import { MinusIcon, PlusIcon, TrophyIcon, XCircleIcon } from "lucide-react";
 import { AvatarSelector } from "@/components/avatar-selector";
 import { Input } from "@/components/ui/input";
 import { LIFE_POINTS_KEYS, LIFE_POINTS_MODIFERS } from "./utils/constants";
@@ -305,54 +305,58 @@ export default function GuestControl() {
 
   return (
     <div className="md:p-6 space-y-6 max-w-2xl mx-auto pb-[env(safe-area-inset-bottom)]">
-      <Card className="h-[90vh]">
-        <CardBody className="px-0 h-full justify-center flex flex-col items-center py-4 md:p-8">
+      <Card className="h-[90vh] panel-glass-dark">
+        <CardBody className="h-full justify-center flex flex-col items-center">
           <LobbyPlayerCard player={player} withCard={false} maxLifePoints={8000} quitDisabled />
           <div className="space-y-6 mt-5">
             <div className="flex flex-nowrap gap-1 items-center">
               <Input readOnly className="w-full font-bold" value={calcValue} />
-              <button
+              <Button
                 onClick={() => setLifePoints("sum")}
-                className="rounded-md min-w-12 size-12 bg-blue-200 border border-cyan-50 font-extrabold text-2xl"
+                className="bg-blue-200 px-2"
+                variant="icon"
+                size="icon"
               >
-                +
-              </button>
-              <button
+                <PlusIcon />
+              </Button>
+              <Button
                 onClick={() => setLifePoints("rest")}
-                className="rounded-md min-w-12 size-12 bg-red-300 border border-cyan-50 font-extrabold text-2xl"
+                variant="icon"
+                size="icon"
+                className="bg-red-300 px-2"
               >
-                -
-              </button>
-              <button
+                <MinusIcon />
+              </Button>
+              <Button
                 onClick={() => setCalcValue("0")}
-                className="rounded-md min-w-12 bg-red-500 size-12 border border-cyan-50 font-extrabold text-2xl"
+                variant="danger"
               >
                 C
-              </button>
+              </Button>
             </div>
           </div>
           <div className="grid grid-cols-3 size-full max-h-1/2 gap-2 min-w-0 min-h-0 grid-rows-1 mt-6">
             <div className="col-start-1 col-span-2 min-w-0 min-h-0 size-full gap-x-1 grid grid-cols-[repeat(3,1fr)] grid-rows-[repeat(4,1fr)]">
               {LIFE_POINTS_KEYS.sort((a, b) => a.order - b.order).map((lp) => (
-                <button
+                <Button
                   key={lp.order}
                   type="button"
-                  className="bg-gray-400 min-w-10 max-h-15 size-full md:min-w-12 md:text-2xl text-xl font-extrabold rounded-sm border border-white"
+                  className="bg-gray-400 min-w-10 max-h-15 size-full md:min-w-12 md:text-2xl text-xl font-extrabold"
                   onClick={() => handleModifyCalcValue(lp.value)}
                 >
                   {lp.value}
-                </button>
+                </Button>
               ))}
             </div>
             <div className="col-start-3 grid gap-2 grid-cols-1 grid-rows-4">
               {LIFE_POINTS_MODIFERS.map((md) => (
-                <button
+                <Button
                   className="bg-gray-400 h-10 border border-white text-xl rounded-sm"
                   key={md.order}
                   onClick={() => updateLifePoints(md.value)}
                 >
                   {md.value}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

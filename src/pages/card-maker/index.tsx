@@ -192,11 +192,8 @@ function CardMakerView() {
           {tab === "maker" ? (
             <CardMakerForm onReset={onResetAll} exportOptions={importedExportOptions} />
           ) : tab === "search" ? (
-            <div className="min-w-0">
               <CardSearcherForm />
-            </div>
           ) : (
-            <div className="min-w-0">
               <DeckImporterForm
                 cards={cards}
                 setCards={setCards}
@@ -204,7 +201,6 @@ function CardMakerView() {
                 onDeckFileNameChange={onDeckFileNameChange}
                 onImportedCardSelected={onImportedCardSelected}
               />
-            </div>
           )}
         </div>
       </div>

@@ -56,7 +56,7 @@ export function CardNameDisplay(props: {
         showNameBox && nameBgUrl
           ? "-bottom-2.5 -mx-5.5 w-[calc(100%+2.5rem)] items-end"
           : "items-center w-full",
-        isSecondaryTemplate && "-bottom-2.5",
+        isSecondaryTemplate && "-bottom-1.75",
       )}
     >
       {showNameBox && nameBgUrl ? (

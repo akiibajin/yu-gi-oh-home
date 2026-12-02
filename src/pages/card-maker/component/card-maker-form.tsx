@@ -90,7 +90,7 @@ export function CardMakerForm(
   };
   const CurrentConfig = configElements?.[currentTab] ?? configElements["card-config"];
   return (
-    <Card hoverable className="w-full panel-glass flex flex-col max-h-[calc(100%-4rem)] flex-1 min-w-0">
+    <Card hoverable className="w-full flex flex-col max-h-[calc(100%-4rem)] flex-1 min-w-0">
       <CardHeader>
         <CardTitle className="text-xs sm:text-sm 2xl:text-base">
           Configuraciones de la carta

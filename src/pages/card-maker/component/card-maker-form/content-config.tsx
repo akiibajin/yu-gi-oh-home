@@ -1,7 +1,6 @@
 import type { FC } from "react";
 import { CardMakerMonsterOptions } from "./monster-options";
 import { CardMakerLinkMarkers } from "./link-markers";
-import { CardMakerPendulumEffect } from "./pendulum-effect";
 import { YugiohCardDraft, YugiohMonsterStats } from "@/lib/types";
 import { SetDraftField } from "./types";
 import { CardMakerDescriptionFields } from "./description-fields";
@@ -25,14 +24,7 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
     if (applySplitIfPresent(value)) return;
     setDraftField("description", value);
   };
-  const onPendulumEffectInput = (value: string) => {
-    setDraftField("pendulumDescription", value);
-    const currentDescription = draft.description;
-    if (!currentDescription) return;
-    const split = splitPendulumDescription(currentDescription);
-    if (!split.didSplit) return;
-    setDraftField("description", split.monsterDescription);
-  };
+
   const applySplitIfPresent = (value: string) => {
     if (!isPendulum) return false;
     const split = splitPendulumDescription(value);
@@ -121,17 +113,14 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
         onDescriptionTextSizeChange={(value) => setDraftField("descriptionTextSize", value)}
         label={isPendulum ? "Efecto de monstruo" : "Descripción"}
         value={draft.description ?? ""}
+        isPendulum={isPendulum}
+        pendulumDescription={draft.pendulumDescription}
         onInput={onMonsterEffectInput}
+        setDraftField={setDraftField}
         placeholder={
           isPendulum ? "Texto del efecto del monstruo..." : "Texto del efecto de la carta..."
         }
       />
-      {isPendulum && (
-        <CardMakerPendulumEffect
-          onInput={onPendulumEffectInput}
-          value={draft.pendulumDescription ?? ""}
-        />
-      )}
     </div>
   );
 };

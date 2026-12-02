@@ -92,7 +92,7 @@ export function LifePointsCounter(props: LifePointsCounterProps) {
       >
         <div className="text-center text-white leading-none">
           <div className="text-3xl md:text-4xl font-bold tabular-nums">
-            <img src={currentPlayerImage} alt={playerName} />
+            <img src={currentPlayerImage} className="object-fill" alt={playerName} />
           </div>
         </div>
         <CircleGaugeIcon size={24} className="text-white" />

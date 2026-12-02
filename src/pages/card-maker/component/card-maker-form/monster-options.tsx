@@ -157,7 +157,7 @@ export function CardMakerMonsterOptions(props: {
             <SelectTrigger id="cm-monster-type" className="w-full">
               <SelectValue placeholder="Tipo de Carta" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-h-50 overflow-auto">
               {YUGIOH_MONSTER_TYPES.map((t) => (
                 <SelectItem key={t} value={t}>
                   {MONSTER_TYPE_LABELS[t] ?? t}
