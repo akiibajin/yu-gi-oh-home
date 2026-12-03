@@ -201,8 +201,8 @@ export function CardSearcherForm() {
         monsterType,
         subType: card.race as MonsterType | undefined,
         isTuner:
-          monsterType === undefined && card.type?.toLowerCase().includes("tuner")
-            ? true
+          cardType === "Monster"
+            ? (card.type?.toLowerCase().includes("tuner") ?? false)
             : currentDraft.isTuner,
         scale: card.scale ?? currentDraft.scale,
         linkRating: card.linkval ?? currentDraft.linkRating,
