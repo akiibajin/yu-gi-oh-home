@@ -3,13 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardBody,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLobbyByCode, getLobbyPlayers, joinLobby } from "@/lib/lobby";
 import { AvatarSelector } from "@/components/avatar-selector";
 import { QrCodeIcon, UsersIcon } from "lucide-react";
@@ -21,7 +15,7 @@ import { toast } from "sonner";
 export default function JoinLobby() {
   const isDev = import.meta.env.DEV;
   const navigate = useNavigate();
-  const [search] = useSearchParams()
+  const [search] = useSearchParams();
   const [lobbyCode, setLobbyCode] = useState(search.get("code") ?? "");
   const [selectedAvatar, setSelectedAvatar] = useState(Object.keys(PLAYERS_IMAGES)[0]);
   const [loading, setLoading] = useState(false);
@@ -133,9 +127,7 @@ export default function JoinLobby() {
           <div className="flex items-center gap-3 mb-2">
             <UsersIcon className="w-6 h-6 text-amber-400" />
             <CardTitle>Unirse a una sala</CardTitle>
-            <Badge variant="purple">
-              Invitado
-            </Badge>
+            <Badge variant="purple">Invitado</Badge>
           </div>
         </CardHeader>
         <CardBody className="overflow-auto">
@@ -190,15 +182,15 @@ export default function JoinLobby() {
             {loading ? "Uniéndose..." : "Unirse a la sala"}
           </Button>
           <Link to={"/lobby/create"}>
-            <Button variant="secondary" className="w-full lg:w-auto text-[10px]">Crear una sala nueva</Button>
+            <Button variant="secondary" className="w-full lg:w-auto text-[10px]">
+              Crear una sala nueva
+            </Button>
           </Link>
         </CardFooter>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>
-             Lista de Usuarios inactivos
-          </CardTitle>
+          <CardTitle>Lista de Usuarios inactivos</CardTitle>
         </CardHeader>
         <CardBody>
           {loadingSlots ? (

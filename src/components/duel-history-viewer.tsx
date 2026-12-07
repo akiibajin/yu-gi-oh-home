@@ -108,9 +108,7 @@ export function DuelHistoryViewer({ lobbyId, showRefresh = true }: DuelHistoryVi
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <Badge>
-                        Game {game.game_number}
-                      </Badge>
+                      <Badge>Game {game.game_number}</Badge>
                       <span className="text-xs text-amber-200/70">
                         {formatDate(game.completed_at)}
                       </span>

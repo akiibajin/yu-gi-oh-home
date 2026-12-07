@@ -59,11 +59,7 @@ export function MatchTracker({ lobby, players, isHost = false, onUpdate }: Match
                     <SelectItem value="5">Mejor de 5</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button
-                  onClick={handleResetMatch}
-                  className="h-8 text-xs"
-                  type="button"
-                >
+                <Button onClick={handleResetMatch} className="h-8 text-xs" type="button">
                   Reiniciar partida
                 </Button>
               </div>

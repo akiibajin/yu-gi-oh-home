@@ -15,10 +15,7 @@ const inputWrapperVariants = cva(
           "focus-within:border-primary",
           "focus-within:shadow-[0_0_0_3px_rgba(255,212,41,0.1)]",
         ].join(" "),
-        error: [
-          "border-ef-red",
-          "focus-within:shadow-[0_0_0_3px_rgba(255,71,87,0.1)]",
-        ].join(" "),
+        error: ["border-ef-red", "focus-within:shadow-[0_0_0_3px_rgba(255,71,87,0.1)]"].join(" "),
         success: "border-ef-green",
       },
       size: {
@@ -35,10 +32,7 @@ const inputWrapperVariants = cva(
 );
 
 // ── InputProps ────────────────────────────────────────────────────────────────
-export interface InputProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "size"
-> {
+export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   state?: "default" | "error" | "success";
   size?: "sm" | "md" | "lg";
   leftElement?: React.ReactNode;
@@ -49,15 +43,7 @@ export interface InputProps extends Omit<
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
-    {
-      className,
-      state = "default",
-      size = "md",
-      leftElement,
-      rightElement,
-      disabled,
-      ...props
-    },
+    { className, state = "default", size = "md", leftElement, rightElement, disabled, ...props },
     ref,
   ) => {
     const pl = leftElement ? "pl-2" : size === "sm" ? "pl-2" : "pl-3";
@@ -67,8 +53,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <div
         className={cn(
           inputWrapperVariants({ state, size }),
-          disabled &&
-            "opacity-40 cursor-not-allowed pointer-events-none bg-background",
+          disabled && "opacity-40 cursor-not-allowed pointer-events-none bg-background",
           className,
         )}
       >
@@ -101,19 +86,18 @@ Input.displayName = "Input";
 
 // ── Label ─────────────────────────────────────────────────────────────────────
 
-const Label = React.forwardRef<
-  HTMLLabelElement,
-  React.LabelHTMLAttributes<HTMLLabelElement>
->(({ className, ...props }, ref) => (
-  <label
-    ref={ref}
-    className={cn(
-      "font-display text-[11px] font-semibold uppercase tracking-widest text-muted-foreground",
-      className,
-    )}
-    {...props}
-  />
-));
+const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
+  ({ className, ...props }, ref) => (
+    <label
+      ref={ref}
+      className={cn(
+        "font-display text-[11px] font-semibold uppercase tracking-widest text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 Label.displayName = "Label";
 
 // ── HelperText ────────────────────────────────────────────────────────────────

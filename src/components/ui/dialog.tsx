@@ -39,7 +39,7 @@ DialogOverlay.displayName = "DialogOverlay";
 
 const dialogContentVariants = cva(
   [
-    "fixed left-[50%] top-[50%] z-modal",
+    "fixed left-[50%] top-[50%] z-modal -translate-x-1/2 -translate-y-1/2",
     "bg-surface-3 border border-border shadow-xl",
     "flex flex-col max-h-[90vh]",
     "data-[state=open]:animate-dialog-in",
@@ -60,7 +60,8 @@ const dialogContentVariants = cva(
 );
 
 export interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+  extends
+    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
     VariantProps<typeof dialogContentVariants> {}
 
 const DialogContent = React.forwardRef<
@@ -88,10 +89,7 @@ DialogContent.displayName = "DialogContent";
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
 
-function DialogHeader({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
@@ -106,10 +104,7 @@ DialogHeader.displayName = "DialogHeader";
 
 /* ── Footer ──────────────────────────────────────────────────────────────── */
 
-function DialogFooter({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(

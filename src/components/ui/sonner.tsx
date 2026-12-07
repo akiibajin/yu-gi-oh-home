@@ -17,12 +17,9 @@ const Toaster = ({ theme = "dark", ...props }: ToasterProps) => (
         title:
           "group-[.toast]:font-display group-[.toast]:text-[13px] group-[.toast]:font-bold group-[.toast]:uppercase group-[.toast]:tracking-wider",
         description: "group-[.toast]:text-[14px] group-[.toast]:text-muted-foreground",
-        actionButton:
-          "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-        cancelButton:
-          "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        closeButton:
-          "group-[.toast]:!text-muted-foreground group-[.toast]:hover:!text-foreground",
+        actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
+        cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
+        closeButton: "group-[.toast]:!text-muted-foreground group-[.toast]:hover:!text-foreground",
         error: "group-[.toaster]:!border-l-destructive group-[.toaster]:!border-destructive/40",
         success: "group-[.toaster]:!border-l-ef-green",
         warning: "group-[.toaster]:!border-l-ef-orange",
@@ -34,14 +31,10 @@ const Toaster = ({ theme = "dark", ...props }: ToasterProps) => (
 );
 
 const notify = {
-  info: (msg: string, opts?: object) =>
-    toast(msg, { duration: 5000, ...opts }),
-  success: (msg: string, opts?: object) =>
-    toast.success(msg, { duration: 4000, ...opts }),
-  warning: (msg: string, opts?: object) =>
-    toast.warning(msg, { duration: 8000, ...opts }),
-  error: (msg: string, opts?: object) =>
-    toast.error(msg, { duration: Infinity, ...opts }),
+  info: (msg: string, opts?: object) => toast(msg, { duration: 5000, ...opts }),
+  success: (msg: string, opts?: object) => toast.success(msg, { duration: 4000, ...opts }),
+  warning: (msg: string, opts?: object) => toast.warning(msg, { duration: 8000, ...opts }),
+  error: (msg: string, opts?: object) => toast.error(msg, { duration: Infinity, ...opts }),
 };
 
 export { Toaster, toast, notify };

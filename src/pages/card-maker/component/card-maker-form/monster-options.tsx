@@ -17,7 +17,13 @@ import { clampInt } from "./utils";
 import { InputEvent } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const ATTRIBUTE_LABELS: Record<YugiohCardAttribute, string> = {
   DARK: "OSCURIDAD",
@@ -117,7 +123,7 @@ export function CardMakerMonsterOptions(props: {
             checked={draft.isTuner}
             onCheckedChange={(checked: boolean) => setDraftField("isTuner", checked)}
             label="¿Es Cantante?"
-            />
+          />
         )}
         <div className="space-y-2 min-w-0 flex flex-col w-full gap-1">
           <Label className="text-sm font-medium" htmlFor="cm-attribute">
@@ -136,7 +142,7 @@ export function CardMakerMonsterOptions(props: {
               {YUGIOH_ATTRIBUTES.map((a) => (
                 <SelectItem key={a.title} value={a.title}>
                   <div className="flex gap-2 items-center">
-                  <img className="size-4" src={a.img} alt={a.title} />
+                    <img className="size-4" src={a.img} alt={a.title} />
                     {ATTRIBUTE_LABELS[a.title] ?? a.title}
                   </div>
                 </SelectItem>
@@ -172,9 +178,7 @@ export function CardMakerMonsterOptions(props: {
           </Label>
           <Select
             value={draft.subType ?? ""}
-            onValueChange={(value: string) =>
-              setCard({ ...draft, subType: value as MonsterType })
-            }
+            onValueChange={(value: string) => setCard({ ...draft, subType: value as MonsterType })}
           >
             <SelectTrigger id="cm-sub-type" className="w-full truncate">
               <SelectValue placeholder="Tipo de monstruo" />
@@ -183,7 +187,7 @@ export function CardMakerMonsterOptions(props: {
               {getMonsterTypesForProfile(draft.iconProfile).map((a) => (
                 <SelectItem key={a.title} value={a.title}>
                   <div className="flex gap-2 items-center">
-                  <img className="size-4" src={a.img} alt={a.title} />
+                    <img className="size-4" src={a.img} alt={a.title} />
                     {SUBTYPE_LABELS[a.title] ?? a.title}
                   </div>
                 </SelectItem>

@@ -12,12 +12,7 @@ export function CardMakerFormActions(props: {
     <>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:items-center">
         {saveStatus ? <div className="text-sm text-muted-foreground">{saveStatus}</div> : null}
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onReset}
-          className="w-full sm:w-auto"
-        >
+        <Button type="button" variant="secondary" onClick={onReset} className="w-full sm:w-auto">
           Restablecer
         </Button>
         <Button

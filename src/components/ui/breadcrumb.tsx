@@ -18,12 +18,7 @@ export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
 const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
   ({ items, separator, className, ...props }, ref) => {
     return (
-      <nav
-        ref={ref}
-        aria-label="Breadcrumb"
-        className={cn(className)}
-        {...props}
-      >
+      <nav ref={ref} aria-label="Breadcrumb" className={cn(className)} {...props}>
         <ol className="flex items-center gap-2 flex-wrap font-display text-[12px] uppercase tracking-wider">
           {items.map((item, i) => {
             const isCurrent = i === items.length - 1;
@@ -34,9 +29,7 @@ const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                     <span
                       aria-current={isCurrent ? "page" : undefined}
                       className={
-                        isCurrent
-                          ? "text-foreground font-semibold"
-                          : "text-muted-foreground"
+                        isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"
                       }
                     >
                       {item.label}

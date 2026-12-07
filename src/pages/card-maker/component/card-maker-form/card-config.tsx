@@ -10,7 +10,13 @@ import { FC } from "react";
 import { SetDraftField } from "./types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const CARD_TYPE_LABELS: Record<YugiohCardType, string> = {
   Monster: "Monstruo",
@@ -58,7 +64,7 @@ const CardConfig: FC<CardConfigProps> = (props) => {
           id="cm-show-name-box"
           checked={draft.showNameBox ?? false}
           onCheckedChange={(checked: boolean) => setDraftField("showNameBox", checked)}
-          />
+        />
       )}
       {!isSecondaryTemplate && (
         <Checkbox
@@ -66,7 +72,7 @@ const CardConfig: FC<CardConfigProps> = (props) => {
           id="cm-show-stats-box"
           checked={draft.showStatsBox ?? true}
           onCheckedChange={(checked: boolean) => setDraftField("showStatsBox", checked)}
-          />
+        />
       )}
       <div className="space-y-2 min-w-0">
         <Label className="text-sm font-medium" htmlFor="cm-card-type">
@@ -103,21 +109,24 @@ const CardConfig: FC<CardConfigProps> = (props) => {
             }
           >
             <SelectTrigger id="cm-spell-trap-type" className="w-auto">
-              <SelectValue className="flex gap-4 items-center" placeholder="Selecciona tipo de Magia/Trampa" />
+              <SelectValue
+                className="flex gap-4 items-center"
+                placeholder="Selecciona tipo de Magia/Trampa"
+              />
             </SelectTrigger>
             <SelectContent>
               {draft.cardType === "Spell"
                 ? SPELL_TYPES.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    <div className="flex gap-2 items center">
-                      <img
-                        src={SPELL_ICONS[t]}
-                        alt={SPELL_TYPE_LABELS[t] ?? t}
-                        className="size-4"
-                      />
-                      {SPELL_TYPE_LABELS[t] ?? t}
-                    </div>
-                  </SelectItem>
+                    <SelectItem key={t} value={t}>
+                      <div className="flex gap-2 items center">
+                        <img
+                          src={SPELL_ICONS[t]}
+                          alt={SPELL_TYPE_LABELS[t] ?? t}
+                          className="size-4"
+                        />
+                        {SPELL_TYPE_LABELS[t] ?? t}
+                      </div>
+                    </SelectItem>
                   ))
                 : TRAP_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>

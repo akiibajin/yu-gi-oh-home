@@ -3,7 +3,13 @@ import { YUGIOH_DESCRIPTION_STATS_BOX_COLORS } from "@/lib/constants";
 import type { YugiohDescriptionStatsBoxColor } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { CardMakerPendulumEffect } from "./pendulum-effect";
 import { SetDraftField } from "./types";
@@ -81,7 +87,7 @@ export function CardMakerDescriptionFields(props: {
           checked={showDescription}
           onCheckedChange={onShowDescriptionChange}
           label="Mostrar descripción en la vista previa"
-          />
+        />
       )}
       {isSecondaryTemplate ? null : (
         <div className="flex flex-col flex-1/6 gap-2">
@@ -159,17 +165,17 @@ export function CardMakerDescriptionFields(props: {
         </div>
       )}
       <div className="flex flex-col m-0 gap-2 w-full flex-1">
-      <Label className="text-sm font-medium" htmlFor="cm-description">
-        {label}
-      </Label>
-      <Textarea
-        id="cm-description"
-        value={value}
-        spellCheck={false}
-        onInput={(e) => onInput(e.currentTarget.value)}
-        placeholder={placeholder}
-        rows={5}
-        className="w-full resize-none max-h-20"
+        <Label className="text-sm font-medium" htmlFor="cm-description">
+          {label}
+        </Label>
+        <Textarea
+          id="cm-description"
+          value={value}
+          spellCheck={false}
+          onInput={(e) => onInput(e.currentTarget.value)}
+          placeholder={placeholder}
+          rows={5}
+          className="w-full resize-none max-h-20"
         />
       </div>
       {isPendulum && (

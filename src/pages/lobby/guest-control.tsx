@@ -3,6 +3,13 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   getLobbyPlayers,
   updatePlayerLifePoints,
   subscribeLobbyPlayers,
@@ -14,15 +21,17 @@ import {
   type LobbyPlayer,
   type Lobby,
 } from "@/lib/lobby";
-import { initDuelSfx, playLifePointsChangeSfx } from "@/lib/sfx";
+
+import { GuestSoundboard } from "@/components/guest-soundboard";
 import { Timer } from "@/components/timer";
 import { MatchTracker } from "@/components/match-tracker";
-import { MinusIcon, PlusIcon, TrophyIcon, XCircleIcon } from "lucide-react";
+import { CheckIcon, MinusIcon, PlusIcon, TrophyIcon, XCircleIcon } from "lucide-react";
 import { AvatarSelector } from "@/components/avatar-selector";
 import { Input } from "@/components/ui/input";
 import { LIFE_POINTS_KEYS, LIFE_POINTS_MODIFERS } from "./utils/constants";
-import { LobbyPlayerCard } from "@/components/lobby-player-card";
+
 import { SkeletonCard } from "@/components/ui/skeleton";
+import { getSafeAvatarImages } from "@/lib/avatars";
 
 export default function GuestControl() {
   const params = useParams();
@@ -30,15 +39,21 @@ export default function GuestControl() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const playerId = searchParams.get("playerId");
-  const [player, setPlayer] = useState<LobbyPlayer | null>(null);
   const [allPlayers, setAllPlayers] = useState<LobbyPlayer[]>([]);
+  const [selectedPlayerId, setSelectedPlayerId] = useState(playerId ?? "");
+  const [avatarDialogPlayerId, setAvatarDialogPlayerId] = useState<string | null>(null);
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [loading, setLoading] = useState(true);
   const [quitting, setQuitting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [calcValue, setCalcValue] = useState("0");
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
   const activeGuestPlayers = allPlayers.filter((p) => !p.is_host && p.active !== false);
+  const joiningPlayer = allPlayers.find((p) => p.id === playerId) ?? null;
+  const selectedPlayer = activeGuestPlayers.find((p) => p.id === selectedPlayerId) ?? null;
+  const avatarDialogPlayer = activeGuestPlayers.find((p) => p.id === avatarDialogPlayerId) ?? null;
   const canReportResult = activeGuestPlayers.length > 1;
-  const prevLifePointsRef = useRef<number | null>(null);
   const presenceQueueRef = useRef<Promise<void>>(Promise.resolve());
   const queuedActiveRef = useRef<boolean | null>(null);
   const quittingRef = useRef(false);
@@ -62,57 +77,70 @@ export default function GuestControl() {
     void queuePresence(nextActive);
   };
   type TCase = "half" | "otk" | "x2" | "reset";
+  const saveLifePoints = async (target: LobbyPlayer, lifePoints: number) => {
+    if (saving) return;
+    const previousLifePoints = target.life_points;
+    setSaving(true);
+    setSaveMessage("");
+    setAllPlayers((prev) =>
+      prev.map((p) => (p.id === target.id ? { ...p, life_points: lifePoints } : p)),
+    );
+    const ok = await updatePlayerLifePoints(target.id, lifePoints);
+    if (!ok) {
+      const latestPlayers = await getLobbyPlayers(lobbyId);
+      const latest = latestPlayers.find((p) => p.id === target.id);
+      setAllPlayers((prev) =>
+        prev.map((p) =>
+          p.id === target.id
+            ? { ...p, life_points: latest?.life_points ?? previousLifePoints }
+            : p,
+        ),
+      );
+      setSaveMessage("No se pudieron guardar los puntos de vida. Inténtalo de nuevo.");
+    }
+    setSaving(false);
+    return ok;
+  };
+
   const updateLifePoints = async (currentCase: TCase) => {
-    if (!player) return;
+    if (!selectedPlayer) return;
     const cases: Record<TCase, (lp?: number) => number> = {
       half: (lp?: number) => Math.round((lp ?? 8000) / 2),
       otk: () => 0,
       x2: (lp?: number) => (lp ?? 8000) * 2,
       reset: () => 8000,
     };
-    const currentMethod = cases[currentCase];
-    const newLifePoints = currentMethod(player.life_points);
-    setPlayer((prev) => ({ ...prev!, life_points: newLifePoints }));
-    setPlayer({ ...player, life_points: newLifePoints });
-    setAllPlayers((prev) =>
-      prev.map((p) => (p.id === player.id ? { ...p, life_points: newLifePoints } : p)),
-    );
-    await updatePlayerLifePoints(player.id, newLifePoints);
+    await saveLifePoints(selectedPlayer, cases[currentCase](selectedPlayer.life_points));
   };
 
   const setLifePoints = async (setCase: "sum" | "rest") => {
-    if (!player) return;
+    if (!selectedPlayer) return;
     const cases = {
       sum: (lp: number) => lp + Number(calcValue),
       rest: (lp: number) => lp - Number(calcValue),
     };
-    const currentCase = cases[setCase];
-    const newLifePoints = Math.max(0, currentCase(player.life_points ?? 8000));
-    setPlayer({ ...player, life_points: newLifePoints });
-    setAllPlayers((prev) =>
-      prev.map((p) => (p.id === player.id ? { ...p, life_points: newLifePoints } : p)),
-    );
-    await updatePlayerLifePoints(player.id, newLifePoints);
-    setCalcValue("0");
+    const newLifePoints = Math.max(0, cases[setCase](selectedPlayer.life_points ?? 8000));
+    const ok = await saveLifePoints(selectedPlayer, newLifePoints);
+    if (ok) setCalcValue("0");
   };
   const recordWin = async (iWon: boolean) => {
-    if (!player || !lobby) return;
+    if (!joiningPlayer || !lobby) return;
     if (!canReportResult) return;
 
     const opponents = activeGuestPlayers
-      .filter((p) => p.id !== player.id)
+      .filter((p) => p.id !== joiningPlayer.id)
       .sort((a, b) => (b.life_points ?? 0) - (a.life_points ?? 0));
     const opponent = opponents[0];
     if (!opponent) return;
 
-    const winnerId = iWon ? player.id : opponent.id;
+    const winnerId = iWon ? joiningPlayer.id : opponent.id;
     const durationSeconds = lobby.timer_seconds ?? 0;
 
     await recordGameResult(
       lobbyId,
       winnerId,
       opponent.life_points,
-      player.life_points,
+      joiningPlayer.life_points,
       durationSeconds,
     );
 
@@ -122,8 +150,6 @@ export default function GuestControl() {
 
     const updatedPlayers = await getLobbyPlayers(lobbyId);
     setAllPlayers(updatedPlayers);
-    const updatedPlayer = updatedPlayers.find((p) => p.id === playerId);
-    if (updatedPlayer) setPlayer(updatedPlayer);
   };
 
   const refreshLobby = async () => {
@@ -152,43 +178,39 @@ export default function GuestControl() {
     });
   };
 
-  const onChangeAvatar = async (nextAvatarKey: string) => {
-    if (!player) return;
-    const prev = player;
-    // Optimistic update
-    setPlayer({
-      ...player,
-      player_name: nextAvatarKey,
-      avatar_url: nextAvatarKey,
-    });
-    setAllPlayers((prevPlayers) =>
-      prevPlayers.map((p) =>
-        p.id === player.id ? { ...p, player_name: nextAvatarKey, avatar_url: nextAvatarKey } : p,
+  const onChangeAvatar = async (target: LobbyPlayer, nextAvatarKey: string) => {
+    if (saving) return;
+    const previous = target;
+    setSaving(true);
+    setSaveMessage("");
+    setAllPlayers((prev) =>
+      prev.map((p) =>
+        p.id === target.id ? { ...p, player_name: nextAvatarKey, avatar_url: nextAvatarKey } : p,
       ),
     );
 
-    const ok = await updatePlayerAvatar(player.id, nextAvatarKey);
+    const ok = await updatePlayerAvatar(target.id, nextAvatarKey);
     if (!ok) {
-      // Revert on failure
-      setPlayer(prev);
-      setAllPlayers((prevPlayers) => prevPlayers.map((p) => (p.id === prev.id ? prev : p)));
+      const latestPlayers = await getLobbyPlayers(lobbyId);
+      const latest = latestPlayers.find((p) => p.id === target.id);
+      setAllPlayers((prev) =>
+        prev.map((p) =>
+          p.id === target.id
+            ? {
+                ...p,
+                player_name: latest?.player_name ?? previous.player_name,
+                avatar_url: latest?.avatar_url ?? previous.avatar_url,
+              }
+            : p,
+        ),
+      );
+      setSaveMessage("No se pudo guardar el avatar. Inténtalo de nuevo.");
+    } else {
+      setAvatarDialogPlayerId(null);
     }
+    setSaving(false);
   };
-  useEffect(() => {
-    initDuelSfx();
-  }, []);
 
-  useEffect(() => {
-    if (!player) return;
-    if (prevLifePointsRef.current === null) {
-      prevLifePointsRef.current = player.life_points;
-      return;
-    }
-    if (prevLifePointsRef.current !== player.life_points) {
-      playLifePointsChangeSfx(player.life_points);
-    }
-    prevLifePointsRef.current = player.life_points;
-  }, [player?.life_points]);
   useEffect(() => {
     let channel: unknown = null;
     let lobbyChannel: unknown = null;
@@ -197,10 +219,6 @@ export default function GuestControl() {
     const refreshPlayers = async () => {
       const players = await getLobbyPlayers(lobbyId);
       setAllPlayers(players);
-      const currentPlayer = players.find((p) => p.id === playerId);
-      if (currentPlayer) {
-        setPlayer(currentPlayer);
-      }
     };
 
     const initializePlayer = async () => {
@@ -225,16 +243,11 @@ export default function GuestControl() {
         return;
       }
 
-      setPlayer(currentPlayer);
       setAllPlayers(players);
       setLoading(false);
 
       // Subscribe to player changes
       channel = await subscribeLobbyPlayers(lobbyId, (updatedPlayers) => {
-        const updatedPlayer = updatedPlayers.find((p) => p.id === playerId);
-        if (updatedPlayer) {
-          setPlayer(updatedPlayer);
-        }
         setAllPlayers(updatedPlayers);
       });
 
@@ -292,7 +305,24 @@ export default function GuestControl() {
       }
     };
   }, [lobbyId, playerId]);
-  if (loading || !player || !lobby) {
+
+  useEffect(() => {
+    if (selectedPlayer && selectedPlayer.id === selectedPlayerId) return;
+    const routePlayer = activeGuestPlayers.find((p) => p.id === playerId);
+    const fallback = routePlayer ?? activeGuestPlayers[0];
+    setSelectedPlayerId(fallback?.id ?? "");
+  }, [activeGuestPlayers, playerId, selectedPlayer, selectedPlayerId]);
+
+  useEffect(() => {
+    if (avatarDialogPlayerId && !avatarDialogPlayer) {
+      setAvatarDialogPlayerId(null);
+    }
+    if (calculatorOpen && !selectedPlayer) {
+      setCalculatorOpen(false);
+    }
+  }, [avatarDialogPlayer, avatarDialogPlayerId, calculatorOpen, selectedPlayer]);
+
+  if (loading || !joiningPlayer || !lobby) {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
         <div className="text-center space-y-4">
@@ -304,64 +334,249 @@ export default function GuestControl() {
   }
 
   return (
-    <div className="md:p-6 space-y-6 max-w-2xl mx-auto pb-[env(safe-area-inset-bottom)]">
-      <Card className="h-[90vh] panel-glass-dark">
-        <CardBody className="h-full justify-center flex flex-col items-center">
-          <LobbyPlayerCard player={player} withCard={false} maxLifePoints={8000} quitDisabled />
-          <div className="space-y-6 mt-5">
-            <div className="flex flex-nowrap gap-1 items-center">
-              <Input readOnly className="w-full font-bold" value={calcValue} />
-              <Button
-                onClick={() => setLifePoints("sum")}
-                className="bg-blue-200 px-2"
-                variant="icon"
-                size="icon"
-              >
-                <PlusIcon />
-              </Button>
-              <Button
-                onClick={() => setLifePoints("rest")}
-                variant="icon"
-                size="icon"
-                className="bg-red-300 px-2"
-              >
-                <MinusIcon />
-              </Button>
-              <Button
-                onClick={() => setCalcValue("0")}
-                variant="danger"
-              >
-                C
-              </Button>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 size-full max-h-1/2 gap-2 min-w-0 min-h-0 grid-rows-1 mt-6">
-            <div className="col-start-1 col-span-2 min-w-0 min-h-0 size-full gap-x-1 grid grid-cols-[repeat(3,1fr)] grid-rows-[repeat(4,1fr)]">
-              {LIFE_POINTS_KEYS.sort((a, b) => a.order - b.order).map((lp) => (
-                <Button
-                  key={lp.order}
-                  type="button"
-                  className="bg-gray-400 min-w-10 max-h-15 size-full md:min-w-12 md:text-2xl text-xl font-extrabold"
-                  onClick={() => handleModifyCalcValue(lp.value)}
+    <div className="mx-auto max-w-2xl space-y-5 px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 sm:px-5 md:py-6">
+      <GuestSoundboard />
+      <Card className="panel-glass-dark">
+        <CardHeader className="px-4 pb-3 pt-4">
+          <CardTitle className="text-lg">Jugadores activos</CardTitle>
+        </CardHeader>
+        <CardBody className="space-y-3 p-3 sm:p-4">
+          {activeGuestPlayers.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              No hay jugadores activos disponibles para editar.
+            </p>
+          ) : (
+            activeGuestPlayers.map((candidate) => {
+              const avatar = getSafeAvatarImages(candidate.player_name || candidate.avatar_url);
+              const isSelected = candidate.id === selectedPlayerId;
+              return (
+                <div
+                  key={candidate.id}
+                  className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 sm:gap-3 ${
+                    isSelected ? "border-primary bg-primary/10" : "border-border bg-background/30"
+                  }`}
                 >
-                  {lp.value}
-                </Button>
-              ))}
-            </div>
-            <div className="col-start-3 grid gap-2 grid-cols-1 grid-rows-4">
-              {LIFE_POINTS_MODIFERS.map((md) => (
-                <Button
-                  className="bg-gray-400 h-10 border border-white text-xl rounded-sm"
-                  key={md.order}
-                  onClick={() => updateLifePoints(md.value)}
-                >
-                  {md.value}
-                </Button>
-              ))}
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    aria-label={`Editar puntos de vida de ${candidate.player_name}`}
+                    onClick={() => {
+                      setSelectedPlayerId(candidate.id);
+                      setCalcValue("0");
+                      setCalculatorOpen(true);
+                    }}
+                    className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <img
+                      src={avatar.standing}
+                      alt=""
+                      className="h-14 w-14 object-contain sm:h-16 sm:w-16"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedPlayerId(candidate.id)}
+                    className="flex min-w-0 items-center gap-2 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{candidate.player_name}</span>
+                      <span className="block text-xl font-bold tabular-nums">
+                        {candidate.life_points.toLocaleString()} LP
+                      </span>
+                    </span>
+                    {isSelected && <CheckIcon className="ml-auto h-5 w-5 shrink-0 text-primary" />}
+                  </button>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedPlayerId(candidate.id);
+                        setCalcValue("0");
+                        setCalculatorOpen(true);
+                      }}
+                      aria-label={`Editar puntos de vida de ${candidate.player_name}`}
+                    >
+                      Editar LP
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setAvatarDialogPlayerId(candidate.id)}
+                      aria-label={`Cambiar avatar de ${candidate.player_name}`}
+                    >
+                      Avatar
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+          {saveMessage && (
+            <p role="alert" className="text-sm text-red-400">
+              {saveMessage}
+            </p>
+          )}
         </CardBody>
       </Card>
+
+      <Dialog open={calculatorOpen} onOpenChange={setCalculatorOpen}>
+        <DialogContent
+          size="lg"
+          className="w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl p-3 sm:p-5"
+        >
+          <DialogHeader className="px-1 py-2 pr-9">
+            <div>
+              <DialogTitle>Editar puntos de vida</DialogTitle>
+              <DialogDescription className="px-0 py-1">
+                {selectedPlayer
+                  ? `Jugador: ${selectedPlayer.player_name}`
+                  : "Elige un jugador activo"}
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          {selectedPlayer && (
+            <div className="space-y-3 px-1 pb-1">
+              <div className="flex items-center justify-center gap-3 rounded-lg bg-background/40 p-2">
+                <img
+                  src={
+                    getSafeAvatarImages(selectedPlayer.player_name || selectedPlayer.avatar_url)
+                      .standing
+                  }
+                  alt=""
+                  className="h-14 w-14 object-contain"
+                />
+                <div>
+                  <p className="text-sm text-muted-foreground">{selectedPlayer.player_name}</p>
+                  <p className="text-2xl font-bold tabular-nums">
+                    {selectedPlayer.life_points.toLocaleString()} LP
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Input
+                  readOnly
+                  aria-label="Valor para sumar o restar"
+                  className="min-w-0 text-lg font-bold"
+                  value={calcValue}
+                />
+                <Button
+                  type="button"
+                  aria-label="Sumar puntos de vida"
+                  disabled={saving}
+                  onClick={() => void setLifePoints("sum")}
+                  className="bg-blue-200 px-3"
+                  variant="icon"
+                  size="icon"
+                >
+                  <PlusIcon />
+                </Button>
+                <Button
+                  type="button"
+                  aria-label="Restar puntos de vida"
+                  disabled={saving}
+                  onClick={() => void setLifePoints("rest")}
+                  variant="icon"
+                  size="icon"
+                  className="bg-red-300 px-3"
+                >
+                  <MinusIcon />
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  disabled={saving}
+                  onClick={() => setCalcValue("0")}
+                >
+                  C
+                </Button>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2 grid grid-cols-3 gap-2">
+                  {[...LIFE_POINTS_KEYS]
+                    .sort((a, b) => a.order - b.order)
+                    .map((lp) => (
+                      <Button
+                        key={lp.order}
+                        type="button"
+                        disabled={saving}
+                        className="h-12 min-w-0 text-xl font-extrabold sm:h-14 sm:text-2xl"
+                        onClick={() => handleModifyCalcValue(lp.value)}
+                      >
+                        {lp.value}
+                      </Button>
+                    ))}
+                </div>
+                <div className="grid grid-rows-4 gap-2">
+                  {LIFE_POINTS_MODIFERS.map((md) => (
+                    <Button
+                      type="button"
+                      disabled={saving}
+                      className="h-full min-h-10 border border-white text-sm font-semibold sm:text-base"
+                      key={md.order}
+                      onClick={() => void updateLifePoints(md.value)}
+                    >
+                      {md.value === "x2" ? "×2" : md.value === "otk" ? "OTK" : md.value}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              {saving && (
+                <p role="status" className="text-center text-sm text-muted-foreground">
+                  Guardando…
+                </p>
+              )}
+              {saveMessage && (
+                <p role="alert" className="text-sm text-red-400">
+                  {saveMessage}
+                </p>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={avatarDialogPlayerId !== null}
+        onOpenChange={(open) => {
+          if (!open) setAvatarDialogPlayerId(null);
+        }}
+      >
+        <DialogContent
+          size="lg"
+          className="w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl p-3 sm:p-5"
+        >
+          <DialogHeader className="px-1 py-2 pr-9">
+            <div>
+              <DialogTitle>Cambiar avatar</DialogTitle>
+              <DialogDescription className="px-0 py-1">
+                {avatarDialogPlayer
+                  ? `Selecciona el avatar de ${avatarDialogPlayer.player_name}.`
+                  : ""}
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          {avatarDialogPlayer && (
+            <div className="px-1 pb-1">
+              <AvatarSelector
+                selectedAvatar={avatarDialogPlayer.player_name}
+                onSelectAvatar={(avatar) => void onChangeAvatar(avatarDialogPlayer, avatar)}
+              />
+              {saving && (
+                <p role="status" className="mt-2 text-sm text-muted-foreground">
+                  Guardando…
+                </p>
+              )}
+              {saveMessage && (
+                <p role="alert" className="mt-2 text-sm text-red-400">
+                  {saveMessage}
+                </p>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       <div className="grid grid-cols-1 gap-6">
         <Timer lobbyId={lobbyId} lobby={lobby} onLobbyUpdate={setLobby} />
         <MatchTracker lobby={lobby} players={allPlayers} isHost={false} onUpdate={refreshLobby} />
@@ -405,19 +620,8 @@ export default function GuestControl() {
           </CardBody>
         </Card>
       )}
-      <Card>
-        <CardHeader className="px-0 pt-0 pb-4">
-          <CardTitle className="text-lg">Cambiar avatar</CardTitle>
-        </CardHeader>
-        <CardBody className="p-4 md:p-6">
-          <AvatarSelector selectedAvatar={player.player_name} onSelectAvatar={onChangeAvatar} />
-        </CardBody>
-      </Card>
-      <Button
-        onClick={quitServer}
-        disabled={quitting}
-        className="w-auto mx-auto py-2 px-3"
-      >
+
+      <Button onClick={quitServer} disabled={quitting} className="w-auto mx-auto py-2 px-3">
         <XCircleIcon className="w-5 h-5 mr-2" />
         {quitting ? "Saliendo..." : "Salir de la sala"}
       </Button>

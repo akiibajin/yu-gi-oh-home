@@ -74,11 +74,7 @@ export default function UpdateNotification() {
         {error && <div className="text-sm text-destructive">{error}</div>}
 
         <div className="flex justify-end gap-2">
-          <Button
-            size="sm"
-            disabled={installing}
-            onClick={() => setDismissed(true)}
-          >
+          <Button size="sm" disabled={installing} onClick={() => setDismissed(true)}>
             Dismiss
           </Button>
           <Button size="sm" onClick={handleInstall} disabled={installing}>

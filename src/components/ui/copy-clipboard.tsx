@@ -1,8 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 
-export interface CopyClipboardProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface CopyClipboardProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   text: string;
   resetDelay?: number;
   onCopy?: () => void;

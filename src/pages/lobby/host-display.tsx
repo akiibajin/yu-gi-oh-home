@@ -26,7 +26,7 @@ import { Timer } from "@/components/timer";
 import { MatchTracker } from "@/components/match-tracker";
 import { DuelHistoryViewer } from "@/components/duel-history-viewer";
 import QRCodeReact from "react-qr-code";
-import { initDuelSfx } from "@/lib/sfx";
+
 import { CopyIcon, CrownIcon, UsersIcon, QrCodeIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -101,10 +101,6 @@ export default function HostDisplay() {
       setQuitting((prev) => ({ ...prev, [kickTarget.id]: false }));
     }
   };
-
-  useEffect(() => {
-    initDuelSfx();
-  }, []);
 
   useEffect(() => {
     let channel: unknown = null;
@@ -198,9 +194,7 @@ export default function HostDisplay() {
             <div className="flex items-center gap-3">
               <CrownIcon className="w-6 h-6 text-amber-400" />
               <CardTitle>Anfitrión de la sala</CardTitle>
-              <Badge variant="default">
-                Activa
-              </Badge>
+              <Badge variant="default">Activa</Badge>
             </div>
             <Button variant="primary" onClick={handleCloseLobby}>
               Cerrar sala
@@ -256,9 +250,7 @@ export default function HostDisplay() {
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-3">
                 <CardTitle>Jugadores inactivos</CardTitle>
-                <Badge variant="info">
-                  {inactiveGuests.length}
-                </Badge>
+                <Badge variant="info">{inactiveGuests.length}</Badge>
               </div>
             </div>
           </CardHeader>
@@ -298,11 +290,7 @@ export default function HostDisplay() {
             <DialogDescription>¿Seguro que quieres cerrar esta sala para todos?</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              onClick={() => setCloseDialogOpen(false)}
-              disabled={closingLobby}
-              type="button"
-            >
+            <Button onClick={() => setCloseDialogOpen(false)} disabled={closingLobby} type="button">
               Cancelar
             </Button>
             <Button

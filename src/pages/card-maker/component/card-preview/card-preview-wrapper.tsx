@@ -1,14 +1,13 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CardPreview } from "../card-preview";
-import { useLocalStorage } from "@uidotdev/usehooks"
+import { useLocalStorage } from "@uidotdev/usehooks";
 
 type CardSize = "large" | "standard";
 
 const STORAGE_KEY = "card-size";
 
-
 export function CardPreviewWrapper() {
-  const [size, setSize] = useLocalStorage<{value: CardSize}>(STORAGE_KEY, {value: "standard"});
+  const [size, setSize] = useLocalStorage<{ value: CardSize }>(STORAGE_KEY, { value: "standard" });
 
   return (
     <Tabs

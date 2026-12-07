@@ -13,10 +13,9 @@ const BRACKET_BASE =
   "after:border-primary/40 after:pointer-events-none";
 
 const cardVariants = cva(
-  [
-    "relative bg-surface-1 border border-border transition-all duration-300",
-    BRACKET_BASE,
-  ].join(" "),
+  ["relative bg-surface-1 border border-border transition-all duration-300", BRACKET_BASE].join(
+    " ",
+  ),
   {
     variants: {
       hoverable: {
@@ -45,9 +44,7 @@ const cardVariants = cva(
 // ── CardProps ─────────────────────────────────────────────────────────────────
 
 export interface CardProps
-  extends
-    React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
   /**
    * Adds hover lift effect — `translateY(-4px)` + deep shadow + yellow border tint.
    * Bracket corners intensify on hover.
@@ -64,58 +61,51 @@ export interface CardProps
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, hoverable, selected, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(cardVariants({ hoverable, selected }), className)}
-      {...props}
-    />
+    <div ref={ref} className={cn(cardVariants({ hoverable, selected }), className)} {...props} />
   ),
 );
 Card.displayName = "Card";
 
 // ── CardHeader ────────────────────────────────────────────────────────────────
-const CardHeader = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex items-start justify-between gap-4 p-5", className)}
-    {...props}
-  />
-));
+const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn("flex items-start justify-between gap-4 p-5", className)}
+      {...props}
+    />
+  ),
+);
 CardHeader.displayName = "CardHeader";
 
 // ── CardMeta ──────────────────────────────────────────────────────────────────
-const CardMeta = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
-  <p
-    ref={ref}
-    className={cn(
-      "font-mono text-[10px] tracking-[0.15em] uppercase text-primary mb-2",
-      className,
-    )}
-    {...props}
-  />
-));
+const CardMeta = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+  ({ className, ...props }, ref) => (
+    <p
+      ref={ref}
+      className={cn(
+        "font-mono text-[10px] tracking-[0.15em] uppercase text-primary mb-2",
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 CardMeta.displayName = "CardMeta";
 
 // ── CardTitle ─────────────────────────────────────────────────────────────────
-const CardTitle = React.forwardRef<
-  HTMLHeadingElement,
-  React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn(
-      "font-display text-sm font-bold tracking-[0.02em] uppercase text-foreground",
-      className,
-    )}
-    {...props}
-  />
-));
+const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+  ({ className, ...props }, ref) => (
+    <h3
+      ref={ref}
+      className={cn(
+        "font-display text-sm font-bold tracking-[0.02em] uppercase text-foreground",
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 CardTitle.displayName = "CardTitle";
 
 // ── CardDescription ───────────────────────────────────────────────────────────
@@ -132,28 +122,21 @@ const CardDescription = React.forwardRef<
 CardDescription.displayName = "CardDescription";
 
 // ── CardBody ──────────────────────────────────────────────────────────────────
-const CardBody = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-5", className)} {...props} />
-));
+const CardBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => <div ref={ref} className={cn("p-5", className)} {...props} />,
+);
 CardBody.displayName = "CardBody";
 
 // ── CardFooter ────────────────────────────────────────────────────────────────
-const CardFooter = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "flex items-center gap-3 px-5 py-4 border-t border-border",
-      className,
-    )}
-    {...props}
-  />
-));
+const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn("flex items-center gap-3 px-5 py-4 border-t border-border", className)}
+      {...props}
+    />
+  ),
+);
 CardFooter.displayName = "CardFooter";
 
 // ── OperatorCard ──────────────────────────────────────────────────────────────
@@ -168,60 +151,55 @@ export interface OperatorCardProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 const OperatorCard = React.forwardRef<HTMLDivElement, OperatorCardProps>(
-  (
-    { name, faction, rarity = 5, imageSrc, imageAlt, selected, className, ...props },
-    ref,
-  ) => {
+  ({ name, faction, rarity = 5, imageSrc, imageAlt, selected, className, ...props }, ref) => {
     // Fall back to the diamond placeholder when the portrait fails to load
     // (dead CDN, offline) instead of showing a broken-image icon.
     const [imgFailed, setImgFailed] = React.useState(false);
     return (
-    <div
-      ref={ref}
-      className={cn(
-        "relative bg-surface-1 border border-border transition-all duration-300 w-[120px] sm:w-[140px] shrink-0 cursor-pointer",
-        "hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5)] hover:border-primary/20",
-        selected && "border-2 border-primary/40 bg-primary/[0.06]",
-        className,
-      )}
-      {...props}
-    >
-      {/* Portrait area 3:4 */}
-      <div className="clip-corner-sm aspect-[3/4] bg-surface-2 overflow-hidden">
-        {imageSrc && !imgFailed ? (
-          <img
-            src={imageSrc}
-            alt={imageAlt ?? name}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-primary/20 text-4xl">◆</span>
-          </div>
+      <div
+        ref={ref}
+        className={cn(
+          "relative bg-surface-1 border border-border transition-all duration-300 w-[120px] sm:w-[140px] shrink-0 cursor-pointer",
+          "hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5)] hover:border-primary/20",
+          selected && "border-2 border-primary/40 bg-primary/[0.06]",
+          className,
         )}
-      </div>
-      {/* Rarity */}
-      <div className="px-2 pt-1.5 pb-0">
-        <span className="text-[10px] text-primary tracking-wider">
-          {"◆".repeat(rarity)}
-          {"◇".repeat(6 - rarity)}
-        </span>
-      </div>
-      {/* Name + Faction */}
-      <div className="px-2 pb-2">
-        <p className="font-display text-[13px] font-semibold uppercase text-foreground leading-tight truncate">
-          {name}
-        </p>
-        {faction && (
-          <p className="font-mono text-[10px] text-muted-foreground truncate">
-            {faction}
+        {...props}
+      >
+        {/* Portrait area 3:4 */}
+        <div className="clip-corner-sm aspect-[3/4] bg-surface-2 overflow-hidden">
+          {imageSrc && !imgFailed ? (
+            <img
+              src={imageSrc}
+              alt={imageAlt ?? name}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <span className="text-primary/20 text-4xl">◆</span>
+            </div>
+          )}
+        </div>
+        {/* Rarity */}
+        <div className="px-2 pt-1.5 pb-0">
+          <span className="text-[10px] text-primary tracking-wider">
+            {"◆".repeat(rarity)}
+            {"◇".repeat(6 - rarity)}
+          </span>
+        </div>
+        {/* Name + Faction */}
+        <div className="px-2 pb-2">
+          <p className="font-display text-[13px] font-semibold uppercase text-foreground leading-tight truncate">
+            {name}
           </p>
-        )}
+          {faction && (
+            <p className="font-mono text-[10px] text-muted-foreground truncate">{faction}</p>
+          )}
+        </div>
       </div>
-    </div>
     );
   },
 );

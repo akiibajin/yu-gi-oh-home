@@ -74,7 +74,12 @@ function RankImage(props: RankImageProps) {
   ];
   const activeArrows = arrows.filter((a) => active.has(a.marker));
   return (
-    <div className={cn("absolute z-10 top-0 left-0 flex items-center justify-center bg-transparent size-full", className)}>
+    <div
+      className={cn(
+        "absolute z-10 top-0 left-0 flex items-center justify-center bg-transparent size-full",
+        className,
+      )}
+    >
       {activeArrows.map((a) => (
         <img
           key={a.marker}

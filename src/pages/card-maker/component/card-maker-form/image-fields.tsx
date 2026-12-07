@@ -3,7 +3,13 @@ import type { SetDraftField } from "./types";
 import { useEffect } from "react";
 import { Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FileUpload } from "@/components/ui/file-upload";
 
@@ -65,7 +71,7 @@ export function CardMakerImageFields(props: {
               }
             >
               <SelectTrigger className="h-8 w-full">
-                <SelectValue placeholder="Ajuste"/>
+                <SelectValue placeholder="Ajuste" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="contain">Contener</SelectItem>
@@ -94,7 +100,7 @@ export function CardMakerImageFields(props: {
           onCheckedChange={(checked) => setDraftField("imageDraggingEnabled", checked === true)}
           label="Habilitar Movimiento y Zoom de Imagen
           'Deshabilitar una vez finalizados los cambios'"
-          />
+        />
       </div>
 
       {!isSecondaryTemplate && (
@@ -106,7 +112,7 @@ export function CardMakerImageFields(props: {
             if (!checked) setDraftField("overframeImg", null);
           }}
           label="Overframe"
-          />
+        />
       )}
 
       {draft.overframe ? (
@@ -175,7 +181,7 @@ export function CardMakerImageFields(props: {
           label="Utilizar imagen como full art"
           checked={draft.fullArt ?? false}
           onCheckedChange={(checked: boolean) => setDraftField("fullArt", checked)}
-          />
+        />
       )}
     </div>
   );

@@ -186,9 +186,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         );
       } else if (controlledState === "error") {
         setFiles((prev) =>
-          prev.map((item) =>
-            item.status === "uploading" ? { ...item, status: "error" } : item,
-          ),
+          prev.map((item) => (item.status === "uploading" ? { ...item, status: "error" } : item)),
         );
       }
     }, [controlledState]);
@@ -196,13 +194,16 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
     const handleDragOver = (e: React.DragEvent) => {
       e.preventDefault();
       if (isDisabled || controlledState) return;
-      const hasInvalid = accept && Array.from(e.dataTransfer.items).some(
-        (item) => !accept.split(",").some((a) => {
-          const t = a.trim();
-          if (t.endsWith("/*")) return item.type.startsWith(t.replace("/*", "/"));
-          return item.type === t;
-        }),
-      );
+      const hasInvalid =
+        accept &&
+        Array.from(e.dataTransfer.items).some(
+          (item) =>
+            !accept.split(",").some((a) => {
+              const t = a.trim();
+              if (t.endsWith("/*")) return item.type.startsWith(t.replace("/*", "/"));
+              return item.type === t;
+            }),
+        );
       setInternalState(hasInvalid ? "drag-invalid" : "dragging");
     };
 
@@ -268,13 +269,25 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             {config.icon}
           </div>
 
-          <p className={cn("text-sm mb-1 transition-colors", config.iconColor === "text-muted-foreground/70" ? "text-foreground/80" : config.iconColor)}>
+          <p
+            className={cn(
+              "text-sm mb-1 transition-colors",
+              config.iconColor === "text-muted-foreground/70"
+                ? "text-foreground/80"
+                : config.iconColor,
+            )}
+          >
             {config.label}
           </p>
 
           {state === "idle" && (
             <p id={instructionsId} className="text-xs text-muted-foreground/70 mt-1">
-              {accept ? `${accept.split(",").map(a => a.trim()).join(", ")} ` : ""}
+              {accept
+                ? `${accept
+                    .split(",")
+                    .map((a) => a.trim())
+                    .join(", ")} `
+                : ""}
               {maxSize ? `up to ${(maxSize / 1024 / 1024).toFixed(0)} MB` : ""}
             </p>
           )}
@@ -304,9 +317,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             </div>
           )}
 
-          {error && (
-            <p className="mt-2 text-[11px] font-mono text-destructive">{error}</p>
-          )}
+          {error && <p className="mt-2 text-[11px] font-mono text-destructive">{error}</p>}
         </div>
 
         {/* Per-file list */}
@@ -346,9 +357,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
                       />
                     </div>
                   )}
-                  {item.status === "done" && (
-                    <div className="mt-2 h-[3px] bg-ef-green w-full" />
-                  )}
+                  {item.status === "done" && <div className="mt-2 h-[3px] bg-ef-green w-full" />}
                   {item.status === "error" && (
                     <>
                       <div className="mt-2 h-[3px] bg-destructive w-full" />
@@ -366,12 +375,8 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
                       {item.progress}%
                     </span>
                   )}
-                  {item.status === "done" && (
-                    <span className="text-ef-green text-sm">✓</span>
-                  )}
-                  {item.status === "error" && (
-                    <span className="text-destructive text-sm">✕</span>
-                  )}
+                  {item.status === "done" && <span className="text-ef-green text-sm">✓</span>}
+                  {item.status === "error" && <span className="text-destructive text-sm">✕</span>}
                 </div>
 
                 {/* Remove button — always shows ✕ so users can remove after upload */}

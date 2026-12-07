@@ -22,10 +22,7 @@ const textareaVariants = cva(
           "focus:border-primary",
           "focus:shadow-[0_0_0_3px_rgba(255,212,41,0.1)]",
         ].join(" "),
-        error: [
-          "border-ef-red",
-          "focus:shadow-[0_0_0_3px_rgba(255,71,87,0.1)]",
-        ].join(" "),
+        error: ["border-ef-red", "focus:shadow-[0_0_0_3px_rgba(255,71,87,0.1)]"].join(" "),
         success: "border-ef-green",
       },
     },
@@ -38,9 +35,7 @@ const textareaVariants = cva(
 // ── TextareaProps ─────────────────────────────────────────────────────────────
 
 export interface TextareaProps
-  extends
-    React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-    VariantProps<typeof textareaVariants> {
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, VariantProps<typeof textareaVariants> {
   state?: "default" | "error" | "success";
   showCount?: boolean;
 }
@@ -48,10 +43,7 @@ export interface TextareaProps
 // ── Textarea ──────────────────────────────────────────────────────────────────
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  (
-    { className, state = "default", showCount, maxLength, onChange, ...rest },
-    ref,
-  ) => {
+  ({ className, state = "default", showCount, maxLength, onChange, ...rest }, ref) => {
     const [count, setCount] = React.useState(() => {
       const initial = rest.value ?? rest.defaultValue ?? "";
       return String(initial).length;
@@ -64,10 +56,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     }, [rest.value]);
 
     const counterColorClass = (): string => {
-      if (maxLength !== undefined && count > maxLength)
-        return "text-destructive";
-      if (maxLength !== undefined && count / maxLength >= 0.8)
-        return "text-ef-orange";
+      if (maxLength !== undefined && count > maxLength) return "text-destructive";
+      if (maxLength !== undefined && count / maxLength >= 0.8) return "text-ef-orange";
       return "text-muted-foreground";
     };
 
@@ -80,11 +70,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             setCount(e.target.value.length);
             onChange?.(e);
           }}
-          className={cn(
-            textareaVariants({ state }),
-            showCount && "pb-7",
-            className,
-          )}
+          className={cn(textareaVariants({ state }), showCount && "pb-7", className)}
           {...rest}
         />
         {showCount && (

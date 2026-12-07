@@ -1,7 +1,6 @@
 import { Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-
 export function CardMakerPendulumEffect(props: {
   value: string;
   onInput: (value: string) => void;

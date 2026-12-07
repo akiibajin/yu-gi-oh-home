@@ -28,10 +28,8 @@ const separatorVariants = cva("shrink-0", {
 /* ── Props ───────────────────────────────────────────────────────────────── */
 
 export interface SeparatorProps
-  extends Omit<
-      React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>,
-      "orientation"
-    >,
+  extends
+    Omit<React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>, "orientation">,
     VariantProps<typeof separatorVariants> {}
 
 /* ── Component ───────────────────────────────────────────────────────────── */
@@ -46,10 +44,7 @@ const Separator = React.forwardRef<
       ref={ref}
       decorative={decorative}
       orientation={resolvedOrientation}
-      className={cn(
-        separatorVariants({ variant, orientation: resolvedOrientation }),
-        className,
-      )}
+      className={cn(separatorVariants({ variant, orientation: resolvedOrientation }), className)}
       {...props}
     />
   );

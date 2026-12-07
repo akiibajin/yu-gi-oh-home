@@ -172,10 +172,7 @@ function CardMakerView() {
         </div>
         <div className="min-w-0 flex flex-col flex-1">
           <div className="max-w-full mb-4">
-            <Tabs
-              value={tab}
-              onValueChange={(value) => setTab(value as typeof tab)}
-            >
+            <Tabs value={tab} onValueChange={(value) => setTab(value as typeof tab)}>
               <TabsList variant="pill" className="max-w-full overflow-auto">
                 <TabsTrigger value="maker" variant="pill">
                   Creador de cartas
@@ -192,15 +189,15 @@ function CardMakerView() {
           {tab === "maker" ? (
             <CardMakerForm onReset={onResetAll} exportOptions={importedExportOptions} />
           ) : tab === "search" ? (
-              <CardSearcherForm />
+            <CardSearcherForm />
           ) : (
-              <DeckImporterForm
-                cards={cards}
-                setCards={setCards}
-                resetNonce={deckResetNonce}
-                onDeckFileNameChange={onDeckFileNameChange}
-                onImportedCardSelected={onImportedCardSelected}
-              />
+            <DeckImporterForm
+              cards={cards}
+              setCards={setCards}
+              resetNonce={deckResetNonce}
+              onDeckFileNameChange={onDeckFileNameChange}
+              onImportedCardSelected={onImportedCardSelected}
+            />
           )}
         </div>
       </div>

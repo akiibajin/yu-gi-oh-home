@@ -36,23 +36,23 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
   return (
     <div>
       <div className="flex gap-4 flex-wrap items-center">
-      {draft.template === "primary" && (
-        <Checkbox
-          id="cm-show-name"
-          checked={draft.showName ?? true}
-          onCheckedChange={(checked: boolean) => setDraftField("showName", checked)}
-          label="Nombre"
+        {draft.template === "primary" && (
+          <Checkbox
+            id="cm-show-name"
+            checked={draft.showName ?? true}
+            onCheckedChange={(checked: boolean) => setDraftField("showName", checked)}
+            label="Nombre"
           />
-      )}
-      <Input
-        id="cm-name"
-        className="w-full md:w-auto ml-2"
-        value={draft.name}
-        onInput={(e) => setDraftField("name", e.currentTarget.value)}
-        placeholder="Dark Magician"
-      />
-      <Checkbox
-        checked={draft.isColorNameCustom}
+        )}
+        <Input
+          id="cm-name"
+          className="w-full md:w-auto ml-2"
+          value={draft.name}
+          onInput={(e) => setDraftField("name", e.currentTarget.value)}
+          placeholder="Dark Magician"
+        />
+        <Checkbox
+          checked={draft.isColorNameCustom}
           onCheckedChange={(checked: boolean) => setDraftField("isColorNameCustom", checked)}
           label="Color de Nombre Automatico?"
         />
@@ -60,14 +60,14 @@ const ContentConfig: FC<ContentConfigProps> = (props) => {
           <>
             <Input
               id="color-name"
-          type="color"
-          value={draft.colorName}
-          onInput={(e) => setDraftField("colorName", e.currentTarget.value)}
+              type="color"
+              value={draft.colorName}
+              onInput={(e) => setDraftField("colorName", e.currentTarget.value)}
             />
             <Label htmlFor="color-name">Color del Nombre ({draft.colorName})</Label>
           </>
         )}
-        </div>
+      </div>
       {isMonster && (
         <CardMakerMonsterOptions
           isLink={isLink}

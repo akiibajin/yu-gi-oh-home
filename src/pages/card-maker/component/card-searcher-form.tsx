@@ -223,7 +223,7 @@ export function CardSearcherForm() {
 
       try {
         const es = await fetchSpanishNameAndLore(englishName);
-        console.log({ es })
+        console.log({ es });
         if (es) {
           setCard({
             name: es.name,

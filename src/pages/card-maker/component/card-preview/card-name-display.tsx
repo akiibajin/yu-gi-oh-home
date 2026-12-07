@@ -85,8 +85,7 @@ export function CardNameDisplay(props: {
           style={{ color: isColorNameCustom ? (hasBlackLetter ? "black" : "white") : colorName }}
           className={cn(
             "text-center text-lg z-2 font uppercase absolute top-0.5 tracking-tighter! mx-auto leading-5 inline-block",
-            hasBlackLetter ? "text-black" : "text-white",
-            overframeImgUrl ? (nameBgUrl ? "" : `${shadowColor} -top-2`) : "-top-3",
+            overframeImgUrl ? (nameBgUrl ? "" : `${shadowColor} -top-3`) : "-top-3",
           )}
           ref={textRef}
         >

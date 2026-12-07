@@ -8,7 +8,13 @@ import useCardStore from "@/pages/card-maker/state";
 import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { FileUpload } from "@/components/ui/file-upload";
 
 interface DeckImporterFormProps {
@@ -472,22 +478,22 @@ export function DeckImporterForm(props: DeckImporterFormProps) {
           ) : null}
         </CardBody>
         <CardFooter className="w-full flex justify-around">
-            <Button type="button" onClick={run} disabled={!file || running || locked}>
-              {running ? "Ejecutando..." : "Ejecutar y exportar"}
-            </Button>
-            {running && progress ? (
-              <div className="space-y-1.5 w-full flex-1">
-                <Progress
-                  value={progress.total > 0 ? (progress.current / progress.total) * 100 : 0}
-                  aria-label="Progreso de exportación"
-                />
-                <div className="text-xs text-muted-foreground">
-                  {progress.current}/{progress.total} cartas
-                  {progress.failures ? ` (${progress.failures} fallidas)` : ""}
-                </div>
+          <Button type="button" onClick={run} disabled={!file || running || locked}>
+            {running ? "Ejecutando..." : "Ejecutar y exportar"}
+          </Button>
+          {running && progress ? (
+            <div className="space-y-1.5 w-full flex-1">
+              <Progress
+                value={progress.total > 0 ? (progress.current / progress.total) * 100 : 0}
+                aria-label="Progreso de exportación"
+              />
+              <div className="text-xs text-muted-foreground">
+                {progress.current}/{progress.total} cartas
+                {progress.failures ? ` (${progress.failures} fallidas)` : ""}
               </div>
-            ) : null}
-            {status ? <div className="text-sm text-muted-foreground">{status}</div> : null}
+            </div>
+          ) : null}
+          {status ? <div className="text-sm text-muted-foreground">{status}</div> : null}
         </CardFooter>
       </Card>
     </>

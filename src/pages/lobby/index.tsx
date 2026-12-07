@@ -59,8 +59,8 @@ export default function LobbyIndex() {
     }
   };
   const handleEnterAsGuest = async (lobbyCode: string) => {
-     await navigate(`/lobby/join?code=${lobbyCode}`)
-  }
+    await navigate(`/lobby/join?code=${lobbyCode}`);
+  };
   const handleEnterAsHost = async (lobby: Lobby) => {
     // Get the host player for this lobby
     const hostPlayer = await getHostPlayer(lobby.id);
@@ -84,7 +84,12 @@ export default function LobbyIndex() {
               <CardTitle>Salas activas</CardTitle>
               {!loading && lobbies.length > 0 && <Badge>{lobbies.length}</Badge>}
             </div>
-            <Button variant="primary" className="py-2 px-3" onClick={loadLobbies} disabled={loading}>
+            <Button
+              variant="primary"
+              className="py-2 px-3"
+              onClick={loadLobbies}
+              disabled={loading}
+            >
               <RefreshCwIcon className={`w-4 h-4 lg:mr-2 ${loading ? "animate-spin" : ""}`} />
               <span className="hidden lg:block">Actualizar</span>
             </Button>
@@ -124,9 +129,7 @@ export default function LobbyIndex() {
             >
               <div className="space-y-2 flex-1">
                 <div className="flex items-center gap-2">
-                  <Badge variant="default">
-                    Activa
-                  </Badge>
+                  <Badge variant="default">Activa</Badge>
                   <span className="text-sm text-amber-200/70">Código de sala</span>
                 </div>
                 <div className="text-2xl md:text-3xl font-bold tracking-widest text-amber-100">
@@ -173,11 +176,7 @@ export default function LobbyIndex() {
             <DialogDescription>¿Seguro que quieres cerrar esta sala para todos?</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              onClick={() => setCloseDialogOpen(false)}
-              disabled={closingLobby}
-              type="button"
-            >
+            <Button onClick={() => setCloseDialogOpen(false)} disabled={closingLobby} type="button">
               Cancelar
             </Button>
             <Button

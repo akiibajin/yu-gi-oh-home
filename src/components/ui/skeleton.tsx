@@ -24,9 +24,7 @@ const skeletonLineVariants = cva("animate-skeleton rounded-none", {
 });
 
 export interface SkeletonLineProps
-  extends
-    React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof skeletonLineVariants> {}
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof skeletonLineVariants> {}
 
 const SkeletonLine = React.forwardRef<HTMLDivElement, SkeletonLineProps>(
   ({ className, width, height, ...props }, ref) => (
@@ -48,23 +46,18 @@ export interface SkeletonTextProps extends React.HTMLAttributes<HTMLDivElement> 
 
 const SkeletonText = React.forwardRef<HTMLDivElement, SkeletonTextProps>(
   ({ lines = 3, className, ...props }, ref) => {
-    const lineWidths: Array<
-      VariantProps<typeof skeletonLineVariants>["width"]
-    > = ["full", "3/4", "full", "1/2", "3/4"];
+    const lineWidths: Array<VariantProps<typeof skeletonLineVariants>["width"]> = [
+      "full",
+      "3/4",
+      "full",
+      "1/2",
+      "3/4",
+    ];
 
     return (
-      <div
-        ref={ref}
-        className={cn("space-y-2", className)}
-        aria-hidden="true"
-        {...props}
-      >
+      <div ref={ref} className={cn("space-y-2", className)} aria-hidden="true" {...props}>
         {Array.from({ length: lines }).map((_, i) => (
-          <SkeletonLine
-            key={i}
-            width={lineWidths[i % lineWidths.length]}
-            height="sm"
-          />
+          <SkeletonLine key={i} width={lineWidths[i % lineWidths.length]} height="sm" />
         ))}
       </div>
     );
@@ -113,10 +106,7 @@ const SkeletonCard = React.forwardRef<HTMLDivElement, SkeletonCardProps>(
   ({ showAvatar = false, lines = 3, className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        "border border-border bg-surface-1 p-4 space-y-3",
-        className,
-      )}
+      className={cn("border border-border bg-surface-1 p-4 space-y-3", className)}
       aria-hidden="true"
       {...props}
     >
@@ -155,11 +145,7 @@ const SkeletonImage = React.forwardRef<HTMLDivElement, SkeletonImageProps>(
   ({ aspectRatio = "video", className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        "animate-skeleton w-full",
-        ASPECT_RATIOS[aspectRatio],
-        className,
-      )}
+      className={cn("animate-skeleton w-full", ASPECT_RATIOS[aspectRatio], className)}
       aria-hidden="true"
       {...props}
     />
@@ -169,8 +155,7 @@ SkeletonImage.displayName = "SkeletonImage";
 
 /* ── SkeletonTableRow ───────────────────────────────────────────────────── */
 
-export interface SkeletonTableRowProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface SkeletonTableRowProps extends React.HTMLAttributes<HTMLDivElement> {
   columns?: number;
 }
 
@@ -183,12 +168,7 @@ const SkeletonTableRow = React.forwardRef<HTMLDivElement, SkeletonTableRowProps>
       {...props}
     >
       {Array.from({ length: columns }).map((_, i) => (
-        <SkeletonLine
-          key={i}
-          width={i === 0 ? "1/4" : "full"}
-          height="sm"
-          className="flex-1"
-        />
+        <SkeletonLine key={i} width={i === 0 ? "1/4" : "full"} height="sm" className="flex-1" />
       ))}
     </div>
   ),

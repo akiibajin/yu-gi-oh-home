@@ -14,6 +14,6 @@ export async function fetchSpanishNameAndLore(title: string): Promise<SpanishCar
   if (typeof res === "string") {
     throw new Error(res);
   }
-  console.log({ res })
+  console.log({ res });
   return res ?? undefined;
 }

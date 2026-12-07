@@ -54,7 +54,6 @@ export function DiceRoller({ lobbyId, playerId, playerName, showHistory = true }
         </div>
       </CardHeader>
       <CardBody className="p-4 md:p-6">
-
         {lastResult && (
           <div className="mb-4 p-4 bg-amber-950/30 border border-amber-900/50 rounded-lg text-center">
             <p className="text-sm text-amber-200 mb-1">Result:</p>

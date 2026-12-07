@@ -2,13 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  CardMeta,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardBody, CardHeader, CardMeta, CardTitle } from "@/components/ui/card";
 import { createLobby } from "@/lib/lobby";
 import { CrownIcon } from "lucide-react";
 
@@ -51,14 +45,10 @@ export default function CreateLobby() {
             <CrownIcon className="w-6 h-6 text-amber-400" />
             <CardTitle>Crear una sala</CardTitle>
           </CardTitle>
-          <Badge variant="default">
-            Anfitrión
-          </Badge>
+          <Badge variant="default">Anfitrión</Badge>
         </CardHeader>
         <CardBody>
-          <CardMeta className="px-0">
-            Crea una sala nueva e invita a otros a unirse
-          </CardMeta>
+          <CardMeta className="px-0">Crea una sala nueva e invita a otros a unirse</CardMeta>
           <div className="space-y-5 mt-6">
             {error && (
               <div className="p-3 bg-red-950/30 border border-red-900/50 rounded-lg">

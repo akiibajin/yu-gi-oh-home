@@ -21,8 +21,7 @@ FooterColumn.displayName = "FooterColumn";
 
 /* ── FooterLink ───────────────────────────────────────────────────────────── */
 
-export interface FooterLinkProps
-  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface FooterLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   external?: boolean;
 }
 
@@ -57,20 +56,11 @@ export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
 
 const Footer = React.forwardRef<HTMLElement, FooterProps>(
   ({ brand, tagline, copyright, note, className, children, ...props }, ref) => (
-    <footer
-      ref={ref}
-      className={cn(
-        "bg-background border-t border-border",
-        className,
-      )}
-      {...props}
-    >
+    <footer ref={ref} className={cn("bg-background border-t border-border", className)} {...props}>
       {/* Main columns grid */}
       {children && (
         <div className="max-w-5xl mx-auto px-6 py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
-            {children}
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">{children}</div>
         </div>
       )}
 
@@ -84,15 +74,11 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
                   {brand}
                 </p>
                 {tagline && (
-                  <p className="font-mono text-[10px] text-muted-foreground mt-0.5">
-                    {tagline}
-                  </p>
+                  <p className="font-mono text-[10px] text-muted-foreground mt-0.5">{tagline}</p>
                 )}
               </div>
             )}
-            {copyright && (
-              <p className="font-mono text-xs text-ef-gray-mid">{copyright}</p>
-            )}
+            {copyright && <p className="font-mono text-xs text-ef-gray-mid">{copyright}</p>}
           </div>
           {note && (
             <div className="max-w-5xl mx-auto px-6 pb-6">

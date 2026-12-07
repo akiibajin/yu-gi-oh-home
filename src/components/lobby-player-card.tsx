@@ -1,8 +1,8 @@
 import { LifePointsCounter } from "@/components/life-points-counter";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { playLifePointsChangeSfx } from "@/lib/sfx";
+
 import type { LobbyPlayer } from "@/lib/lobby";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { getSafeAvatarImages } from "@/lib/avatars";
 import { XCircleIcon } from "lucide-react";
 import { Button, Card, CardBody, CardHeader, CardTitle } from "reend-components";
@@ -24,7 +24,6 @@ export function LobbyPlayerCard({
   withCard = true,
   quitDisabled = false,
 }: LobbyPlayerCardProps) {
-  const prevLifePointsRef = useRef<number | null>(null);
   const isMobile = useIsMobile();
   const clamped = useMemo(() => Math.max(0, player.life_points), [player.life_points]);
   const isEliminated = clamped === 0;
@@ -37,16 +36,7 @@ export function LobbyPlayerCard({
       : isEmergency
         ? (avatar.risk ?? avatar.standing)
         : (avatar.lost ?? avatar.risk ?? avatar.standing);
-  useEffect(() => {
-    if (prevLifePointsRef.current === null) {
-      prevLifePointsRef.current = player.life_points;
-      return;
-    }
-    if (prevLifePointsRef.current !== player.life_points) {
-      playLifePointsChangeSfx(player.life_points);
-    }
-    prevLifePointsRef.current = player.life_points;
-  }, [player.life_points]);
+
   return withCard ? (
     <Card
       className={`relative bg-transparent h-fit max-w-95 gap-0 ${

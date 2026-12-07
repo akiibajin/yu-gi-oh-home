@@ -37,9 +37,7 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <span className="shrink-0 text-muted-foreground text-xs ml-2 select-none">
-        ▾
-      </span>
+      <span className="shrink-0 text-muted-foreground text-xs ml-2 select-none">▾</span>
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -97,8 +95,7 @@ const SelectContent = React.forwardRef<
         "bg-surface-2 border border-border shadow-lg",
         "data-[state=open]:animate-fade-in-up",
         "data-[state=closed]:animate-fade-in-up",
-        position === "popper" &&
-          "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
+        position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
         className,
       )}
       position={position}
@@ -145,28 +142,27 @@ export interface SelectItemProps extends React.ComponentPropsWithoutRef<
   danger?: boolean;
 }
 
-const SelectItem = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Item>,
-  SelectItemProps
->(({ className, children, danger, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex w-full cursor-pointer select-none items-center px-4 py-2 text-sm text-muted-foreground",
-      "outline-none transition-colors duration-100",
-      "focus:bg-primary/6 focus:text-primary",
-      "data-[state=checked]:text-primary data-[state=checked]:font-medium",
-      "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-      danger
-        ? "hover:bg-destructive/6 hover:text-destructive focus:bg-destructive/6 focus:text-destructive"
-        : "hover:bg-primary/6 hover:text-primary",
-      className,
-    )}
-    {...props}
-  >
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-  </SelectPrimitive.Item>
-));
+const SelectItem = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Item>, SelectItemProps>(
+  ({ className, children, danger, ...props }, ref) => (
+    <SelectPrimitive.Item
+      ref={ref}
+      className={cn(
+        "relative flex w-full cursor-pointer select-none items-center px-4 py-2 text-sm text-muted-foreground",
+        "outline-none transition-colors duration-100",
+        "focus:bg-primary/6 focus:text-primary",
+        "data-[state=checked]:text-primary data-[state=checked]:font-medium",
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+        danger
+          ? "hover:bg-destructive/6 hover:text-destructive focus:bg-destructive/6 focus:text-destructive"
+          : "hover:bg-primary/6 hover:text-primary",
+        className,
+      )}
+      {...props}
+    >
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+    </SelectPrimitive.Item>
+  ),
+);
 SelectItem.displayName = "SelectItem";
 
 /* ── Separator ───────────────────────────────────────────────────────────── */

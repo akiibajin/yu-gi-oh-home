@@ -18,50 +18,28 @@ function Home() {
                   Utilidades esenciales para cualquier duelista
                 </CardDescription>
               </div>
-              <TacticalBadge variant="default">
-                ARSENAL
-              </TacticalBadge>
+              <TacticalBadge variant="default">ARSENAL</TacticalBadge>
             </div>
           </CardHeader>
           <CardBody>
-            <div className="grid grid-cols-2 place-items-center md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 place-items-center md:grid-cols-3 lg:grid-cols-4 gap-3">
               <Link to={"/card-maker"}>
-                <Button
-                  className="p-2"
-                  size="lg"
-                  variant="primary"
-                  type="button"
-                >
+                <Button className="p-2" size="lg" variant="primary" type="button">
                   Creador de cartas
                 </Button>
               </Link>
               <Link to={"/lobby/create"}>
-                <Button
-                  className="p-2"
-                  size="lg"
-                  variant="primary"
-                  type="button"
-                >
+                <Button className="p-2" size="lg" variant="primary" type="button">
                   Crear sala
                 </Button>
               </Link>
               <Link to={"/lobby/join"}>
-                <Button
-                  className="p-2"
-                  size="lg"
-                  variant="primary"
-                  type="button"
-                >
+                <Button className="p-2" size="lg" variant="primary" type="button">
                   Unirse a sala
                 </Button>
               </Link>
               <Link to="/lobby">
-                <Button
-                  className="p-2"
-                  size="lg"
-                  variant="primary"
-                  type="button"
-                >
+                <Button className="p-2" size="lg" variant="primary" type="button">
                   Salas activas
                 </Button>
               </Link>
