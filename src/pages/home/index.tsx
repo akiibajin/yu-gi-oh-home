@@ -22,7 +22,7 @@ function Home() {
             </div>
           </CardHeader>
           <CardBody>
-            <div className="grid grid-cols-1 place-items-center md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 place-items-center md:grid-cols-3 gap-3">
               <Link to={"/card-maker"}>
                 <Button className="p-2" size="lg" variant="primary" type="button">
                   Creador de cartas
@@ -41,6 +41,11 @@ function Home() {
               <Link to="/lobby">
                 <Button className="p-2" size="lg" variant="primary" type="button">
                   Salas activas
+                </Button>
+              </Link>
+              <Link to="/match-generator">
+                <Button className="p-2" size="lg" variant="primary" type="button">
+                  Generador de partidas
                 </Button>
               </Link>
             </div>

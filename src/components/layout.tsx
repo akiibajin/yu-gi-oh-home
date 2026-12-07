@@ -93,7 +93,7 @@ export default function Layout() {
         />
       </footer>
       <span className="pointer-events-none absolute bottom-1 right-2 select-none text-[10px] text-muted-foreground/70">
-        v 8.1.1
+        v 8.2.0
       </span>
       <UpdateNotification />
     </div>

@@ -9,6 +9,7 @@ const JoinLobby = lazy(() => import("@/pages/lobby/join"));
 const HostDisplay = lazy(() => import("@/pages/lobby/host-display"));
 const GuestControl = lazy(() => import("@/pages/lobby/guest-control"));
 const LobbyIndex = lazy(() => import("@/pages/lobby"));
+const MatchGenerator = lazy(() => import("@/pages/match-generator/index"));
 
 function RoutePage({ children }: { children: ReactNode }) {
   return (
@@ -41,6 +42,14 @@ function AppRoutes() {
           element={
             <RoutePage>
               <CardMaker />
+            </RoutePage>
+          }
+        />
+        <Route
+          path="match-generator"
+          element={
+            <RoutePage>
+              <MatchGenerator />
             </RoutePage>
           }
         />
