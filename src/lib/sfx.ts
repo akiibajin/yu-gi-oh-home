@@ -1,22 +1,44 @@
-const MEDIA_BASE_URL = "https://ksaccwfvblnjylviusju.supabase.co/storage/v1/object/public/media/";
+export interface SoundboardSound {
+  id: string;
+  name: string;
+  category: string;
+  url: string;
+}
 
-const changeLpUrl = `${MEDIA_BASE_URL}change-lp.mpeg`;
-const loseDuelUrl = `${MEDIA_BASE_URL}lose%20the%20duel.mpeg`;
-const beginDuel = `${MEDIA_BASE_URL}begin%20the%20duel.mpeg`;
+const SOUND_METADATA: Record<string, { name: string; category: string }> = {
+  "begin the duel.mpeg": { name: "Comienza el duelo", category: "Duelo" },
+  "change-lp.mpeg": { name: "Cambio de LP", category: "Duelo" },
+  "lose the duel.mpeg": { name: "Derrota", category: "Duelo" },
+};
 
-export const soundboardSounds = [
-  { id: "begin-duel", name: "Comienza el duelo", category: "Duelo", url: beginDuel },
-  { id: "change-lp", name: "Cambio de LP", category: "Duelo", url: changeLpUrl },
-  { id: "lose-duel", name: "Derrota", category: "Duelo", url: loseDuelUrl },
-] as const;
+function toDisplayName(value: string): string {
+  return value
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\p{L}/gu, (letter) => letter.toLocaleUpperCase());
+}
+
+export function getSoundboardMetadata(path: string): Pick<SoundboardSound, "name" | "category"> {
+  const segments = path.split("/");
+  const fileName = segments[segments.length - 1] ?? path;
+  const knownSound = SOUND_METADATA[fileName.toLocaleLowerCase()];
+  if (knownSound) return knownSound;
+
+  const parentFolder = segments.length > 1 ? segments[segments.length - 2] : undefined;
+  return {
+    name: toDisplayName(fileName),
+    category: parentFolder ? toDisplayName(parentFolder) : "Duelo",
+  };
+}
 
 let soundboardAudio: HTMLAudioElement | null = null;
 let activeSoundboardId: string | null = null;
 let soundboardPlaybackToken = 0;
 
-function getAudio(src: string, existing: HTMLAudioElement | null) {
+function getAudio(src: string) {
   if (typeof window === "undefined") return null;
-  if (existing) return existing;
   const audio = new Audio(src);
   audio.preload = "auto";
   return audio;
@@ -42,38 +64,40 @@ export function stopSoundboardSound() {
 }
 
 export async function playSoundboardSound(
-  soundId: string,
+  sound: SoundboardSound,
   callbacks: { onEnded: () => void; onError: () => void },
 ): Promise<boolean> {
-  const sound = soundboardSounds.find((candidate) => candidate.id === soundId);
-  if (!sound || typeof window === "undefined") return false;
+  if (!sound?.url || typeof window === "undefined") return false;
 
   stopSoundboardSound();
-  if (!soundboardAudio || soundboardAudio.src !== new URL(sound.url, window.location.href).href) {
-    soundboardAudio = getAudio(sound.url, null);
+  const soundUrl = new URL(sound.url, window.location.href).href;
+  if (soundboardAudio && soundboardAudio.src !== soundUrl) {
+    releaseAudio(soundboardAudio);
+    soundboardAudio = null;
   }
+  if (!soundboardAudio) soundboardAudio = getAudio(soundUrl);
   if (!soundboardAudio) return false;
 
   const audio = soundboardAudio;
   const playbackToken = ++soundboardPlaybackToken;
-  activeSoundboardId = soundId;
+  activeSoundboardId = sound.id;
   audio.volume = 0.5;
   audio.onended = () => {
-    if (soundboardPlaybackToken !== playbackToken || activeSoundboardId !== soundId) return;
+    if (soundboardPlaybackToken !== playbackToken || activeSoundboardId !== sound.id) return;
     activeSoundboardId = null;
     callbacks.onEnded();
   };
   audio.onerror = () => {
-    if (soundboardPlaybackToken !== playbackToken || activeSoundboardId !== soundId) return;
+    if (soundboardPlaybackToken !== playbackToken || activeSoundboardId !== sound.id) return;
     activeSoundboardId = null;
     callbacks.onError();
   };
 
   try {
     await audio.play();
-    return soundboardPlaybackToken === playbackToken && activeSoundboardId === soundId;
+    return soundboardPlaybackToken === playbackToken && activeSoundboardId === sound.id;
   } catch {
-    if (soundboardPlaybackToken === playbackToken && activeSoundboardId === soundId) {
+    if (soundboardPlaybackToken === playbackToken && activeSoundboardId === sound.id) {
       activeSoundboardId = null;
       callbacks.onError();
     }

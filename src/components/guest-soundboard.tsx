@@ -11,8 +11,9 @@ import {
   cleanupSoundboardAudio,
   playSoundboardSound,
   stopSoundboardSound,
-  soundboardSounds,
+  type SoundboardSound,
 } from "@/lib/sfx";
+import { getSoundCatalog } from "@/lib/sound-catalog";
 import { Music2Icon, PlayIcon, RotateCcwIcon, SquareIcon } from "lucide-react";
 
 type Position = { x: number; y: number };
@@ -69,6 +70,11 @@ export function GuestSoundboard() {
   const [position, setPosition] = useState<Position | null>(null);
   const [open, setOpen] = useState(false);
   const [playingSoundId, setPlayingSoundId] = useState<string | null>(null);
+  const [sounds, setSounds] = useState<SoundboardSound[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogError, setCatalogError] = useState("");
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [playbackError, setPlaybackError] = useState(false);
   const dragStartRef = useRef<DragStart | null>(null);
   const suppressClickRef = useRef(false);
@@ -77,6 +83,36 @@ export function GuestSoundboard() {
   useEffect(() => {
     setPosition(readSavedPosition() ?? getDefaultPosition());
   }, []);
+
+  useEffect(() => {
+    if (!open || catalogLoaded) return;
+    let cancelled = false;
+
+    const loadCatalog = async () => {
+      setCatalogLoading(true);
+      setCatalogError("");
+      try {
+        const catalog = await getSoundCatalog();
+        if (cancelled) return;
+        setSounds(catalog);
+        setCatalogLoaded(true);
+      } catch (error) {
+        console.error("Error loading soundboard catalog:", error);
+        if (!cancelled) {
+          setCatalogError(
+            "No se pudo cargar el catálogo. Comprueba que el bucket media permita listar archivos.",
+          );
+        }
+      } finally {
+        if (!cancelled) setCatalogLoading(false);
+      }
+    };
+
+    void loadCatalog();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, catalogLoaded, catalogAttempt]);
 
   useEffect(() => {
     if (!position) return;
@@ -110,11 +146,11 @@ export function GuestSoundboard() {
     setPlaybackError(false);
   };
 
-  const playSound = async (soundId: string) => {
+  const playSound = async (sound: SoundboardSound) => {
     const request = ++playRequestRef.current;
     setPlaybackError(false);
-    setPlayingSoundId(soundId);
-    const started = await playSoundboardSound(soundId, {
+    setPlayingSoundId(sound.id);
+    const started = await playSoundboardSound(sound, {
       onEnded: () => {
         if (playRequestRef.current === request) setPlayingSoundId(null);
       },
@@ -196,8 +232,14 @@ export function GuestSoundboard() {
         <Music2Icon aria-hidden="true" className="h-6 w-6" />
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-[540px] overflow-hidden">
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          if (!nextOpen) stopPlayback();
+        }}
+      >
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-135 overflow-hidden">
           <DialogHeader className="flex-col items-start gap-2 pr-12">
             <DialogTitle>Soundboard del duelo</DialogTitle>
             <DialogDescription className="mt-0 flex-none overflow-visible p-0 text-sm text-muted-foreground">
@@ -205,7 +247,30 @@ export function GuestSoundboard() {
             </DialogDescription>
           </DialogHeader>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-6">
-            {soundboardSounds.map((sound) => {
+            {catalogLoading ? (
+              <p role="status" className="py-8 text-center text-sm text-muted-foreground">
+                Cargando sonidos…
+              </p>
+            ) : catalogError ? (
+              <div className="space-y-3 py-6 text-center">
+                <p role="alert" className="text-sm text-destructive">
+                  {catalogError}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCatalogAttempt((attempt) => attempt + 1)}
+                >
+                  Reintentar
+                </Button>
+              </div>
+            ) : sounds.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No hay archivos .mpeg disponibles en el soundboard.
+              </p>
+            ) : (
+              sounds.map((sound) => {
               const isPlaying = playingSoundId === sound.id;
               return (
                 <div
@@ -233,7 +298,7 @@ export function GuestSoundboard() {
                       variant="secondary"
                       size="sm"
                       aria-label={`Reproducir ${sound.name}`}
-                      onClick={() => void playSound(sound.id)}
+                      onClick={() => void playSound(sound)}
                     >
                       <PlayIcon aria-hidden="true" className="h-4 w-4" />
                       Reproducir
@@ -241,7 +306,8 @@ export function GuestSoundboard() {
                   )}
                 </div>
               );
-            })}
+              })
+            )}
             {playbackError ? (
               <p role="alert" className="text-sm text-destructive">
                 No se pudo cargar el sonido. Comprueba tu conexión e inténtalo de nuevo.

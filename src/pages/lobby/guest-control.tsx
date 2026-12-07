@@ -6,6 +6,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -18,6 +19,7 @@ import {
   recordGameResult,
   setPlayerActive,
   updatePlayerAvatar,
+  joinLobby,
   type LobbyPlayer,
   type Lobby,
 } from "@/lib/lobby";
@@ -25,13 +27,20 @@ import {
 import { GuestSoundboard } from "@/components/guest-soundboard";
 import { Timer } from "@/components/timer";
 import { MatchTracker } from "@/components/match-tracker";
-import { CheckIcon, MinusIcon, PlusIcon, TrophyIcon, XCircleIcon } from "lucide-react";
+import {
+  CheckIcon,
+  MinusIcon,
+  PlusIcon,
+  TrophyIcon,
+  UserPlusIcon,
+  XCircleIcon,
+} from "lucide-react";
 import { AvatarSelector } from "@/components/avatar-selector";
 import { Input } from "@/components/ui/input";
 import { LIFE_POINTS_KEYS, LIFE_POINTS_MODIFERS } from "./utils/constants";
 
 import { SkeletonCard } from "@/components/ui/skeleton";
-import { getSafeAvatarImages } from "@/lib/avatars";
+import { getSafeAvatarImages, PLAYERS_IMAGES } from "@/lib/avatars";
 
 export default function GuestControl() {
   const params = useParams();
@@ -42,6 +51,10 @@ export default function GuestControl() {
   const [allPlayers, setAllPlayers] = useState<LobbyPlayer[]>([]);
   const [selectedPlayerId, setSelectedPlayerId] = useState(playerId ?? "");
   const [avatarDialogPlayerId, setAvatarDialogPlayerId] = useState<string | null>(null);
+  const [addPlayerOpen, setAddPlayerOpen] = useState(false);
+  const [newPlayerAvatar, setNewPlayerAvatar] = useState(Object.keys(PLAYERS_IMAGES)[0] ?? "");
+  const [addingPlayer, setAddingPlayer] = useState(false);
+  const [addPlayerError, setAddPlayerError] = useState("");
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [loading, setLoading] = useState(true);
   const [quitting, setQuitting] = useState(false);
@@ -176,6 +189,37 @@ export default function GuestControl() {
       if (prev === "0") return value;
       return prev.concat(value);
     });
+  };
+
+  const handleAddPlayer = async () => {
+    if (addingPlayer || !lobby) return;
+    if (!newPlayerAvatar.trim()) {
+      setAddPlayerError("Selecciona un avatar para el nuevo jugador.");
+      return;
+    }
+
+    setAddingPlayer(true);
+    setAddPlayerError("");
+    try {
+      const result = await joinLobby(lobby.lobby_code, newPlayerAvatar, newPlayerAvatar);
+      if (!result) {
+        setAddPlayerError("No se pudo agregar el jugador. Inténtalo de nuevo.");
+        return;
+      }
+
+      setAllPlayers((previousPlayers) =>
+        previousPlayers.some((candidate) => candidate.id === result.player.id)
+          ? previousPlayers
+          : [...previousPlayers, result.player],
+      );
+      setSelectedPlayerId(result.player.id);
+      setAddPlayerOpen(false);
+    } catch (error) {
+      console.error("Error adding lobby player:", error);
+      setAddPlayerError("Ocurrió un error al agregar el jugador. Inténtalo de nuevo.");
+    } finally {
+      setAddingPlayer(false);
+    }
   };
 
   const onChangeAvatar = async (target: LobbyPlayer, nextAvatarKey: string) => {
@@ -337,8 +381,19 @@ export default function GuestControl() {
     <div className="mx-auto max-w-2xl space-y-5 px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 sm:px-5 md:py-6">
       <GuestSoundboard />
       <Card className="panel-glass-dark">
-        <CardHeader className="px-4 pb-3 pt-4">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 px-4 pb-3 pt-4">
           <CardTitle className="text-lg">Jugadores activos</CardTitle>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setAddPlayerError("");
+              setAddPlayerOpen(true);
+            }}
+          >
+            <UserPlusIcon className="mr-2 h-4 w-4" />
+            Agregar jugador
+          </Button>
         </CardHeader>
         <CardBody className="space-y-3 p-3 sm:p-4">
           {activeGuestPlayers.length === 0 ? (
@@ -420,6 +475,51 @@ export default function GuestControl() {
           )}
         </CardBody>
       </Card>
+
+      <Dialog
+        open={addPlayerOpen}
+        onOpenChange={(open) => {
+          if (!addingPlayer) setAddPlayerOpen(open);
+        }}
+      >
+        <DialogContent
+          size="lg"
+          className="w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl p-3 sm:p-5"
+        >
+          <DialogHeader className="px-1 py-2 pr-9">
+            <div>
+              <DialogTitle>Agregar jugador</DialogTitle>
+              <DialogDescription className="px-0 py-1">
+                El nuevo jugador se agregará a esta sala con 8000 puntos de vida.
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          <div className="space-y-3 px-1">
+            <AvatarSelector
+              selectedAvatar={newPlayerAvatar}
+              onSelectAvatar={setNewPlayerAvatar}
+            />
+            {addPlayerError && (
+              <p role="alert" className="text-sm text-red-400">
+                {addPlayerError}
+              </p>
+            )}
+          </div>
+          <DialogFooter className="px-1 pb-1 pt-3">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={addingPlayer}
+              onClick={() => setAddPlayerOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="button" disabled={addingPlayer} onClick={() => void handleAddPlayer()}>
+              {addingPlayer ? "Agregando…" : "Agregar jugador"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={calculatorOpen} onOpenChange={setCalculatorOpen}>
         <DialogContent

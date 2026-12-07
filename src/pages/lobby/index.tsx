@@ -61,6 +61,11 @@ export default function LobbyIndex() {
   const handleEnterAsGuest = async (lobbyCode: string) => {
     await navigate(`/lobby/join?code=${lobbyCode}`);
   };
+  const handlePreviewHostDisplay = async (lobby: Lobby) => {
+    const url = `/lobby/host/${lobby.id}?code=${encodeURIComponent(lobby.lobby_code)}&mockPlayers=8`;
+    await navigate(url);
+  };
+
   const handleEnterAsHost = async (lobby: Lobby) => {
     // Get the host player for this lobby
     const hostPlayer = await getHostPlayer(lobby.id);
@@ -147,6 +152,14 @@ export default function LobbyIndex() {
                 >
                   <MonitorPlayIcon className="w-4 h-4 mr-2" />
                   Entrar como Marcador
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => handlePreviewHostDisplay(lobby)}
+                >
+                  <MonitorPlayIcon className="w-4 h-4 mr-2" />
+                  Probar marcador (8 jugadores)
                 </Button>
                 <Button
                   variant="primary"

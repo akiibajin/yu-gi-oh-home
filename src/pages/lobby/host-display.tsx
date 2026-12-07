@@ -40,17 +40,72 @@ export default function HostDisplay() {
   const code = searchParams.get("code");
   const [players, setPlayers] = useState<LobbyPlayer[]>([]);
   const [lobby, setLobby] = useState<Lobby | null>(null);
+  const requestedMockCount = Number(searchParams.get("mockPlayers"));
+  const mockPlayerCount = Number.isFinite(requestedMockCount)
+    ? Math.min(12, Math.max(0, Math.floor(requestedMockCount)))
+    : 0;
   const [loading, setLoading] = useState(true);
   const [quitting, setQuitting] = useState<Record<string, boolean>>({});
   const [closeDialogOpen, setCloseDialogOpen] = useState(false);
   const [closingLobby, setClosingLobby] = useState(false);
   const [kickDialogOpen, setKickDialogOpen] = useState(false);
   const [kickTarget, setKickTarget] = useState<LobbyPlayer | null>(null);
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window === "undefined" ? 1366 : window.innerWidth,
+    height: typeof window === "undefined" ? 768 : window.innerHeight,
+  }));
 
   const playersWithoutHost = players.filter((player) => !player.is_host);
   const activeGuests = playersWithoutHost.filter((p) => p.active !== false);
   const inactiveGuests = playersWithoutHost.filter((p) => p.active === false);
   const activePlayers = players.filter((p) => p.active !== false);
+  const mockAvatarKeys = [
+    "Hector - Yusei",
+    "Hector - Titan",
+    "Wallys - Marik",
+    "Hassan - Jaden",
+    "Hassan - Joey",
+    "Jess - Kaiba",
+  ];
+  const mockLifePoints = [8000, 6400, 4300, 2000, 200, 0];
+  const mockGuests: LobbyPlayer[] = Array.from({ length: mockPlayerCount }, (_, index) => ({
+    id: `mock-guest-${index + 1}`,
+    lobby_id: lobbyId,
+    player_name: mockAvatarKeys[index % mockAvatarKeys.length],
+    life_points: mockLifePoints[index % mockLifePoints.length],
+    is_host: false,
+    avatar_url: mockAvatarKeys[index % mockAvatarKeys.length],
+    active: true,
+    created_at: "2025-01-01T00:00:00.000Z",
+    updated_at: "2025-01-01T00:00:00.000Z",
+    games_won: index % 3,
+  }));
+  const scoreboardPlayers = mockPlayerCount > 0 ? mockGuests : activeGuests;
+  const scoreboardColumns =
+    scoreboardPlayers.length <= 1 || viewport.width < 640
+      ? 1
+      : (scoreboardPlayers.length === 3 || scoreboardPlayers.length >= 5) &&
+          viewport.width >= 1280
+        ? 3
+        : 2;
+  const scoreboardRows = Math.max(1, Math.ceil(scoreboardPlayers.length / scoreboardColumns));
+  const horizontalPadding = viewport.width >= 768 ? 64 : 24;
+  const cellWidth =
+    (viewport.width - horizontalPadding - (scoreboardColumns - 1) * 16) / scoreboardColumns;
+  const cellHeight =
+    (viewport.height - 48 - (scoreboardRows - 1) * 16) / scoreboardRows;
+  const scoreboardCounterSize = Math.max(
+    120,
+    Math.min(360, Math.floor(Math.min(cellWidth - 24, cellHeight - 100))),
+  );
+
+  useEffect(() => {
+    const updateViewport = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   const handleCloseLobby = () => {
     setCloseDialogOpen(true);
@@ -176,18 +231,45 @@ export default function HostDisplay() {
   }
 
   return (
-    <div className="md:p-6 space-y-6 mx-auto">
-      <div className="flex w-full relative z-10 bg-transparent flex-1 flex-wrap justify-center gap-4">
-        {activeGuests.map((player) => (
-          <LobbyPlayerCard
-            key={player.id}
-            player={player}
-            maxLifePoints={8000}
-            onQuit={() => requestKickGuest(player)}
-            quitDisabled={quitting[player.id] || player.active === false}
-          />
-        ))}
-      </div>
+    <main className="mx-auto w-full space-y-6 px-3 py-3 md:px-6 md:py-6">
+      <section className="flex flex-col lg:h-[calc(100svh-3rem)] lg:min-h-140 lg:overflow-hidden">
+        {scoreboardPlayers.length > 0 ? (
+          <div
+            className="grid min-h-0 flex-1 gap-3 sm:gap-4"
+            style={{
+              gridTemplateColumns: `repeat(${scoreboardColumns}, minmax(0, 1fr))`,
+              ...(viewport.width >= 1024
+                ? { gridTemplateRows: `repeat(${scoreboardRows}, minmax(0, 1fr))` }
+                : {}),
+            }}
+          >
+            {scoreboardPlayers.map((player) => (
+              <LobbyPlayerCard
+                key={player.id}
+                player={player}
+                maxLifePoints={8000}
+                counterSize={scoreboardCounterSize}
+                fillCard
+                onQuit={mockPlayerCount > 0 ? undefined : () => requestKickGuest(player)}
+                quitDisabled={quitting[player.id] || player.active === false}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card className="flex flex-1 items-center justify-center">
+            <CardBody className="p-8 text-center">
+              <UsersIcon className="mx-auto h-16 w-16 text-amber-700/50" />
+              <p className="mt-3 text-muted-foreground">
+                Esperando a que se unan los jugadores...
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground/70">
+                Comparte el código de la sala de abajo
+              </p>
+            </CardBody>
+          </Card>
+        )}
+      </section>
+
       <Card>
         <CardHeader className="px-0 pt-0 pb-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
@@ -270,19 +352,7 @@ export default function HostDisplay() {
         </Card>
       )}
 
-      {activeGuests.length === 0 && (
-        <Card>
-          <CardBody className="p-12">
-            <div className="text-center space-y-3">
-              <UsersIcon className="w-16 h-16 mx-auto text-amber-700/50" />
-              <p className="text-muted-foreground">Esperando a que se unan los jugadores...</p>
-              <p className="text-sm text-muted-foreground/70">
-                Comparte el código de la sala de arriba
-              </p>
-            </div>
-          </CardBody>
-        </Card>
-      )}
+
       <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>
         <DialogContent>
           <DialogHeader>
@@ -338,6 +408,6 @@ export default function HostDisplay() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </main>
   );
 }
