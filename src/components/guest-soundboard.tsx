@@ -271,41 +271,41 @@ export function GuestSoundboard() {
               </p>
             ) : (
               sounds.map((sound) => {
-              const isPlaying = playingSoundId === sound.id;
-              return (
-                <div
-                  key={sound.id}
-                  className="flex items-center justify-between gap-3 border border-border bg-surface-2 p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{sound.name}</p>
-                    <p className="text-xs text-muted-foreground">{sound.category}</p>
+                const isPlaying = playingSoundId === sound.id;
+                return (
+                  <div
+                    key={sound.id}
+                    className="flex items-center justify-between gap-3 border border-border bg-surface-2 p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{sound.name}</p>
+                      <p className="text-xs text-muted-foreground">{sound.category}</p>
+                    </div>
+                    {isPlaying ? (
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        aria-label={`Detener ${sound.name}`}
+                        onClick={stopPlayback}
+                      >
+                        <SquareIcon aria-hidden="true" className="h-4 w-4" />
+                        Detener
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        aria-label={`Reproducir ${sound.name}`}
+                        onClick={() => void playSound(sound)}
+                      >
+                        <PlayIcon aria-hidden="true" className="h-4 w-4" />
+                        Reproducir
+                      </Button>
+                    )}
                   </div>
-                  {isPlaying ? (
-                    <Button
-                      type="button"
-                      variant="danger"
-                      size="sm"
-                      aria-label={`Detener ${sound.name}`}
-                      onClick={stopPlayback}
-                    >
-                      <SquareIcon aria-hidden="true" className="h-4 w-4" />
-                      Detener
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      aria-label={`Reproducir ${sound.name}`}
-                      onClick={() => void playSound(sound)}
-                    >
-                      <PlayIcon aria-hidden="true" className="h-4 w-4" />
-                      Reproducir
-                    </Button>
-                  )}
-                </div>
-              );
+                );
               })
             )}
             {playbackError ? (

@@ -58,6 +58,8 @@ export default function GuestControl() {
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [loading, setLoading] = useState(true);
   const [quitting, setQuitting] = useState(false);
+  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
+  const [quitError, setQuitError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [calcValue, setCalcValue] = useState("0");
@@ -67,22 +69,21 @@ export default function GuestControl() {
   const selectedPlayer = activeGuestPlayers.find((p) => p.id === selectedPlayerId) ?? null;
   const avatarDialogPlayer = activeGuestPlayers.find((p) => p.id === avatarDialogPlayerId) ?? null;
   const canReportResult = activeGuestPlayers.length > 1;
-  const presenceQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const presenceQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
   const queuedActiveRef = useRef<boolean | null>(null);
   const quittingRef = useRef(false);
-  const queuePresence = (nextActive: boolean, force = false) => {
-    if (!playerId) return Promise.resolve();
+  const queuePresence = (nextActive: boolean, force = false): Promise<boolean> => {
+    if (!playerId) return Promise.resolve(false);
     if (!force && quittingRef.current) return presenceQueueRef.current;
     if (!force && queuedActiveRef.current === nextActive) {
       return presenceQueueRef.current;
     }
     queuedActiveRef.current = nextActive;
     presenceQueueRef.current = presenceQueueRef.current
-      .then(async () => {
-        await setPlayerActive(playerId, nextActive);
-      })
+      .then(() => setPlayerActive(playerId, nextActive))
       .catch((e) => {
         console.error("Error updating player presence:", e);
+        return false;
       });
     return presenceQueueRef.current;
   };
@@ -104,9 +105,7 @@ export default function GuestControl() {
       const latest = latestPlayers.find((p) => p.id === target.id);
       setAllPlayers((prev) =>
         prev.map((p) =>
-          p.id === target.id
-            ? { ...p, life_points: latest?.life_points ?? previousLifePoints }
-            : p,
+          p.id === target.id ? { ...p, life_points: latest?.life_points ?? previousLifePoints } : p,
         ),
       );
       setSaveMessage("No se pudieron guardar los puntos de vida. Inténtalo de nuevo.");
@@ -170,19 +169,24 @@ export default function GuestControl() {
     if (updated) setLobby(updated);
   };
 
-  const quitServer = async () => {
-    if (quittingRef.current) return;
-    const confirmed = confirm("¿Salir de la sala?");
-    if (!confirmed) return;
+  const confirmLeaveLobby = async () => {
+    if (quittingRef.current || !playerId) return;
 
     setQuitting(true);
     quittingRef.current = true;
-    try {
-      // Ensure we end in `active=false`, even if another presence update was in-flight.
-      await queuePresence(false, true);
-    } finally {
-      await navigate("/lobby/join");
+    setQuitError("");
+    // Ensure we end in `active=false`, even if another presence update was in-flight.
+    const deactivated = await queuePresence(false, true);
+    if (!deactivated) {
+      quittingRef.current = false;
+      queuedActiveRef.current = null;
+      setQuitting(false);
+      setQuitError("No se pudo quitarte de los jugadores activos. Inténtalo de nuevo.");
+      return;
     }
+
+    setLeaveDialogOpen(false);
+    await navigate("/lobby/join");
   };
   const handleModifyCalcValue = (value: string) => {
     setCalcValue((prev) => {
@@ -495,10 +499,7 @@ export default function GuestControl() {
             </div>
           </DialogHeader>
           <div className="space-y-3 px-1">
-            <AvatarSelector
-              selectedAvatar={newPlayerAvatar}
-              onSelectAvatar={setNewPlayerAvatar}
-            />
+            <AvatarSelector selectedAvatar={newPlayerAvatar} onSelectAvatar={setNewPlayerAvatar} />
             {addPlayerError && (
               <p role="alert" className="text-sm text-red-400">
                 {addPlayerError}
@@ -677,6 +678,46 @@ export default function GuestControl() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog
+        open={leaveDialogOpen}
+        onOpenChange={(open) => {
+          if (!quitting) setLeaveDialogOpen(open);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Salir de la sala</DialogTitle>
+            <DialogDescription>
+              Dejarás de aparecer entre los jugadores activos. Tu historial de duelos se conservará.
+            </DialogDescription>
+          </DialogHeader>
+          {quitError && (
+            <p role="alert" className="text-sm text-red-400">
+              {quitError}
+            </p>
+          )}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={quitting}
+              onClick={() => setLeaveDialogOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={quitting}
+              onClick={() => void confirmLeaveLobby()}
+            >
+              {quitting ? "Saliendo…" : "Salir de la sala"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <div className="grid grid-cols-1 gap-6">
         <Timer lobbyId={lobbyId} lobby={lobby} onLobbyUpdate={setLobby} />
         <MatchTracker lobby={lobby} players={allPlayers} isHost={false} onUpdate={refreshLobby} />
@@ -721,9 +762,18 @@ export default function GuestControl() {
         </Card>
       )}
 
-      <Button onClick={quitServer} disabled={quitting} className="w-auto mx-auto py-2 px-3">
-        <XCircleIcon className="w-5 h-5 mr-2" />
-        {quitting ? "Saliendo..." : "Salir de la sala"}
+      <Button
+        type="button"
+        variant="danger"
+        onClick={() => {
+          setQuitError("");
+          setLeaveDialogOpen(true);
+        }}
+        disabled={quitting}
+        className="mx-auto w-auto px-3 py-2"
+      >
+        <XCircleIcon className="mr-2 h-5 w-5" />
+        Salir de la sala
       </Button>
     </div>
   );

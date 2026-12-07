@@ -73,11 +73,14 @@ export function LobbyPlayerCard({
         ) : null}
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="shrink-0 px-3 pb-1 pt-3 text-center sm:px-4 sm:pt-4">
+            <div
+              className="truncate px-8 text-sm font-semibold text-foreground sm:text-base"
+              title={player.player_name}
+            >
+              {player.player_name}
+            </div>
             <div className="mt-1 font-bold leading-none tabular-nums">
-              <FlipNumberComponent
-                number={clamped}
-                style={{ fontSize: `${scoreFontSize}px` }}
-              />
+              <FlipNumberComponent number={clamped} style={{ fontSize: `${scoreFontSize}px` }} />
             </div>
           </div>
           <div className="flex min-h-0 flex-1 items-center justify-center p-2 sm:p-3">

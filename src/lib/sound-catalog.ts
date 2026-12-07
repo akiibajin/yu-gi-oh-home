@@ -8,7 +8,10 @@ function getPublicObjectUrl(path: string): string {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   if (!supabaseUrl) throw new Error("Missing Supabase URL configuration");
 
-  const encodedPath = path.split("/").map((segment) => encodeURIComponent(segment)).join("/");
+  const encodedPath = path
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
   return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${MEDIA_BUCKET}/${encodedPath}`;
 }
 

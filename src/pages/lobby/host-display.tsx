@@ -50,6 +50,7 @@ export default function HostDisplay() {
   const [closingLobby, setClosingLobby] = useState(false);
   const [kickDialogOpen, setKickDialogOpen] = useState(false);
   const [kickTarget, setKickTarget] = useState<LobbyPlayer | null>(null);
+  const [kickError, setKickError] = useState("");
   const [viewport, setViewport] = useState(() => ({
     width: typeof window === "undefined" ? 1366 : window.innerWidth,
     height: typeof window === "undefined" ? 768 : window.innerHeight,
@@ -84,20 +85,25 @@ export default function HostDisplay() {
   const scoreboardColumns =
     scoreboardPlayers.length <= 1 || viewport.width < 640
       ? 1
-      : (scoreboardPlayers.length === 3 || scoreboardPlayers.length >= 5) &&
-          viewport.width >= 1280
-        ? 3
-        : 2;
+      : scoreboardPlayers.length >= 7 && viewport.width >= 1024
+        ? 4
+        : (scoreboardPlayers.length === 3 || scoreboardPlayers.length >= 5) &&
+            viewport.width >= 1280
+          ? 3
+          : 2;
   const scoreboardRows = Math.max(1, Math.ceil(scoreboardPlayers.length / scoreboardColumns));
-  const horizontalPadding = viewport.width >= 768 ? 64 : 24;
+  const gridGap = viewport.width >= 640 ? 16 : 12;
+  const pagePadding = viewport.width >= 768 ? 48 : 24;
   const cellWidth =
-    (viewport.width - horizontalPadding - (scoreboardColumns - 1) * 16) / scoreboardColumns;
+    (viewport.width - pagePadding - (scoreboardColumns - 1) * gridGap) / scoreboardColumns;
   const cellHeight =
-    (viewport.height - 48 - (scoreboardRows - 1) * 16) / scoreboardRows;
+    (viewport.height - pagePadding - (scoreboardRows - 1) * gridGap) / scoreboardRows;
   const scoreboardCounterSize = Math.max(
-    120,
-    Math.min(360, Math.floor(Math.min(cellWidth - 24, cellHeight - 100))),
+    80,
+    Math.min(360, Math.floor(Math.min(cellWidth - 24, cellHeight - 132))),
   );
+  const useFixedScoreboardViewport =
+    viewport.width >= 1024 && viewport.height >= 700 && cellHeight >= 220;
 
   useEffect(() => {
     const updateViewport = () => {
@@ -136,24 +142,39 @@ export default function HostDisplay() {
   };
 
   const requestKickGuest = (player: LobbyPlayer) => {
+    if (player.active === false) return;
+    setKickError("");
     setKickTarget(player);
     setKickDialogOpen(true);
   };
 
   const confirmKickGuest = async () => {
-    if (!kickTarget) return;
-    if (kickTarget.active === false) return;
-    if (quitting[kickTarget.id]) return;
-    setQuitting((prev) => ({ ...prev, [kickTarget.id]: true }));
+    const target = kickTarget;
+    if (!target || target.active === false || quitting[target.id]) return;
+    setQuitting((prev) => ({ ...prev, [target.id]: true }));
+    setKickError("");
     try {
-      await setPlayerActive(kickTarget.id, false);
+      const deactivated = await setPlayerActive(target.id, false);
+      if (!deactivated) {
+        setKickError("No se pudo quitar al jugador. Inténtalo de nuevo.");
+        return;
+      }
+
+      setPlayers((currentPlayers) =>
+        currentPlayers.map((player) =>
+          player.id === target.id ? { ...player, active: false } : player,
+        ),
+      );
       setKickDialogOpen(false);
       setKickTarget(null);
-      // Subscription should update the list; this is just a quick fallback.
+      // Subscription updates the list; refresh as a quick fallback.
       const updatedPlayers = await getLobbyPlayers(lobbyId);
       setPlayers(updatedPlayers);
+    } catch (error) {
+      console.error("Error removing lobby player:", error);
+      setKickError("No se pudo quitar al jugador. Inténtalo de nuevo.");
     } finally {
-      setQuitting((prev) => ({ ...prev, [kickTarget.id]: false }));
+      setQuitting((prev) => ({ ...prev, [target.id]: false }));
     }
   };
 
@@ -232,13 +253,19 @@ export default function HostDisplay() {
 
   return (
     <main className="mx-auto w-full space-y-6 px-3 py-3 md:px-6 md:py-6">
-      <section className="flex flex-col lg:h-[calc(100svh-3rem)] lg:min-h-140 lg:overflow-hidden">
+      <section
+        className={`flex flex-col ${
+          useFixedScoreboardViewport
+            ? "lg:h-[calc(100svh-3rem)] lg:min-h-0 lg:overflow-hidden"
+            : "lg:min-h-[calc(100svh-3rem)]"
+        }`}
+      >
         {scoreboardPlayers.length > 0 ? (
           <div
             className="grid min-h-0 flex-1 gap-3 sm:gap-4"
             style={{
               gridTemplateColumns: `repeat(${scoreboardColumns}, minmax(0, 1fr))`,
-              ...(viewport.width >= 1024
+              ...(useFixedScoreboardViewport
                 ? { gridTemplateRows: `repeat(${scoreboardRows}, minmax(0, 1fr))` }
                 : {}),
             }}
@@ -259,9 +286,7 @@ export default function HostDisplay() {
           <Card className="flex flex-1 items-center justify-center">
             <CardBody className="p-8 text-center">
               <UsersIcon className="mx-auto h-16 w-16 text-amber-700/50" />
-              <p className="mt-3 text-muted-foreground">
-                Esperando a que se unan los jugadores...
-              </p>
+              <p className="mt-3 text-muted-foreground">Esperando a que se unan los jugadores...</p>
               <p className="mt-1 text-sm text-muted-foreground/70">
                 Comparte el código de la sala de abajo
               </p>
@@ -339,19 +364,12 @@ export default function HostDisplay() {
           <CardBody className="p-6 md:p-8">
             <div className="flex size-full relative z-10 bg-transparent flex-1 flex-wrap justify-center gap-4 opacity-70">
               {inactiveGuests.map((player) => (
-                <LobbyPlayerCard
-                  key={player.id}
-                  player={player}
-                  maxLifePoints={8000}
-                  onQuit={() => requestKickGuest(player)}
-                  quitDisabled={true}
-                />
+                <LobbyPlayerCard key={player.id} player={player} maxLifePoints={8000} />
               ))}
             </div>
           </CardBody>
         </Card>
       )}
-
 
       <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>
         <DialogContent>
@@ -375,19 +393,31 @@ export default function HostDisplay() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={kickDialogOpen} onOpenChange={setKickDialogOpen}>
+      <Dialog
+        open={kickDialogOpen}
+        onOpenChange={(open) => {
+          if (kickTarget && quitting[kickTarget.id]) return;
+          setKickDialogOpen(open);
+          if (!open) setKickTarget(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Quitar jugador</DialogTitle>
             <DialogDescription>
               {kickTarget
-                ? `¿Quitar a ${kickTarget.player_name} de la sala?`
-                : "¿Quitar a este jugador de la sala?"}
+                ? `${kickTarget.player_name} dejará de aparecer entre los jugadores activos. Su historial de duelos se conservará.`
+                : "Este jugador dejará de aparecer entre los jugadores activos. Su historial de duelos se conservará."}
             </DialogDescription>
           </DialogHeader>
+          {kickError && (
+            <p role="alert" className="text-sm text-red-400">
+              {kickError}
+            </p>
+          )}
           <DialogFooter>
             <Button
-              variant="primary"
+              variant="secondary"
               onClick={() => {
                 setKickDialogOpen(false);
                 setKickTarget(null);
@@ -398,7 +428,7 @@ export default function HostDisplay() {
               Cancelar
             </Button>
             <Button
-              variant="secondary"
+              variant="danger"
               onClick={confirmKickGuest}
               disabled={!kickTarget || quitting[kickTarget.id]}
               type="button"
