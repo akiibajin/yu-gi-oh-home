@@ -1,5 +1,7 @@
 import getAdminClient from "@/config/supabase";
 
+export const DEFAULT_MAX_LIFE_POINTS = 8000;
+
 export interface Lobby {
   id: string;
   host_user_id: string | null;
@@ -12,6 +14,8 @@ export interface Lobby {
   timer_last_update: string;
   best_of: number;
   current_game: number;
+  /** Maximum and starting LP; defaults for lobbies created before this field existed. */
+  max_life_points?: number | null;
 }
 
 export interface LobbyPlayer {
@@ -87,6 +91,7 @@ export async function createLobby(
   hostName: string,
   avatarUrl?: string,
   userId?: string,
+  maxLifePoints = DEFAULT_MAX_LIFE_POINTS,
 ): Promise<{ lobby: Lobby; player: LobbyPlayer } | null> {
   try {
     const client = await getAdminClient();
@@ -98,6 +103,7 @@ export async function createLobby(
       .insert({
         host_user_id: userId || null,
         lobby_code: lobbyCode,
+        max_life_points: maxLifePoints,
       })
       .select()
       .single();
@@ -114,7 +120,7 @@ export async function createLobby(
         lobby_id: lobby.id,
         player_name: hostName,
         is_host: true,
-        life_points: 8000,
+        life_points: maxLifePoints,
         avatar_url: avatarUrl || null,
         active: true,
       })
@@ -205,7 +211,7 @@ export async function joinLobby(
         lobby_id: lobby.id,
         player_name: playerName,
         is_host: false,
-        life_points: 8000,
+        life_points: lobby.max_life_points ?? DEFAULT_MAX_LIFE_POINTS,
         avatar_url: avatarUrl || null,
         active: true,
       })
@@ -500,6 +506,19 @@ export async function recordGameResult(
     const lobby = await getLobby(lobbyId);
     if (!lobby) return false;
 
+    // Only allow a player from this lobby to be recorded as the winner.
+    const winner = await client
+      .from("lobby_players")
+      .select("id, games_won")
+      .eq("id", winnerId)
+      .eq("lobby_id", lobbyId)
+      .single();
+
+    if (winner.error || !winner.data) {
+      console.error("Error finding duel winner:", winner.error);
+      return false;
+    }
+
     // Record in duel history
     const { error: historyError } = await client.from("duel_history").insert({
       lobby_id: lobbyId,
@@ -516,19 +535,28 @@ export async function recordGameResult(
     }
 
     // Update winner's game count
-    const winner = await client.from("lobby_players").select().eq("id", winnerId).single();
+    const { error: winnerUpdateError } = await client
+      .from("lobby_players")
+      .update({ games_won: (winner.data.games_won || 0) + 1 })
+      .eq("id", winnerId)
+      .eq("lobby_id", lobbyId);
 
-    if (winner.data) {
-      await client
-        .from("lobby_players")
-        .update({ games_won: (winner.data.games_won || 0) + 1 })
-        .eq("id", winnerId);
+    if (winnerUpdateError) {
+      console.error("Error updating winner's game count:", winnerUpdateError);
+      return false;
     }
 
     // Update current game number
     const newGameNumber = lobby.current_game + 1;
     if (newGameNumber <= lobby.best_of) {
-      await client.from("lobbies").update({ current_game: newGameNumber }).eq("id", lobbyId);
+      const { error: gameUpdateError } = await client
+        .from("lobbies")
+        .update({ current_game: newGameNumber })
+        .eq("id", lobbyId);
+      if (gameUpdateError) {
+        console.error("Error updating current game:", gameUpdateError);
+        return false;
+      }
     }
 
     return true;
@@ -564,7 +592,18 @@ export async function updateMatchFormat(lobbyId: string, bestOf: number): Promis
 export async function resetMatch(lobbyId: string): Promise<boolean> {
   try {
     const client = await getAdminClient();
+    const { data: lobby, error: fetchLobbyError } = await client
+      .from("lobbies")
+      .select("max_life_points")
+      .eq("id", lobbyId)
+      .single();
 
+    if (fetchLobbyError || !lobby) {
+      console.error("Error fetching lobby for match reset:", fetchLobbyError);
+      return false;
+    }
+
+    const maxLifePoints = lobby.max_life_points ?? DEFAULT_MAX_LIFE_POINTS;
     const { error: lobbyError } = await client
       .from("lobbies")
       .update({ current_game: 1 })
@@ -577,7 +616,7 @@ export async function resetMatch(lobbyId: string): Promise<boolean> {
 
     const { error: playersError } = await client
       .from("lobby_players")
-      .update({ games_won: 0 })
+      .update({ games_won: 0, life_points: maxLifePoints })
       .eq("lobby_id", lobbyId);
 
     if (playersError) {

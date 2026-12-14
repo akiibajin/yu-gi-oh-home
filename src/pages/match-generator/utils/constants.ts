@@ -2,7 +2,7 @@ import type { RosterMode, SideColor } from "../types";
 
 export const SIDE_COLORS: SideColor[] = [
   {
-    name: "Red",
+    name: "Rojo",
     border: "border-red-500/60",
     panel: "bg-surface-1",
     text: "text-red-300",
@@ -13,7 +13,7 @@ export const SIDE_COLORS: SideColor[] = [
     pickedBadge: "bg-red-500 text-white",
   },
   {
-    name: "Blue",
+    name: "Azul",
     border: "border-blue-500/60",
     panel: "bg-surface-1",
     text: "text-blue-300",
@@ -25,7 +25,7 @@ export const SIDE_COLORS: SideColor[] = [
     pickedBadge: "bg-blue-500 text-white",
   },
   {
-    name: "Yellow",
+    name: "Amarillo",
     border: "border-yellow-400/70",
     panel: "bg-surface-1",
     text: "text-yellow-200",
@@ -37,7 +37,7 @@ export const SIDE_COLORS: SideColor[] = [
     pickedBadge: "bg-yellow-400 text-black",
   },
   {
-    name: "Green",
+    name: "Verde",
     border: "border-green-500/60",
     panel: "bg-surface-1",
     text: "text-green-300",
@@ -57,9 +57,13 @@ export const ROSTER_OPTIONS: {
 }[] = [
   {
     value: "single",
-    title: "Single avatars",
-    description: "Choose from individual player variants.",
+    title: "Personajes individuales",
+    description: "Elige entre las distintas versiones de cada jugador.",
   },
-  { value: "tag", title: "Tags", description: "Choose from the paired tag roster." },
-  { value: "mixed", title: "Mixed", description: "Use single avatars and tag teams together." },
+  { value: "tag", title: "Dúos", description: "Elige entre los equipos de dos jugadores." },
+  {
+    value: "mixed",
+    title: "Combinado",
+    description: "Combina personajes individuales y equipos de dos.",
+  },
 ];

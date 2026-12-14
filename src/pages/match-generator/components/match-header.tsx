@@ -24,20 +24,20 @@ export function MatchHeader({
         <Swords className="size-5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0">
           <h1 className="truncate font-display text-lg font-black uppercase tracking-wide">
-            Character select
+            Selección de personajes
           </h1>
           <p className="truncate text-xs text-muted-foreground">
-            {sideCount} sides · {playerCount} players ·{" "}
+            {sideCount} equipos · {playerCount} jugadores ·{" "}
             {ROSTER_OPTIONS.find((option) => option.value === rosterMode)?.title}
           </p>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <Button variant="secondary" size="sm" onClick={onReset}>
-          <RotateCcw className="size-3.5" aria-hidden="true" /> Reset match
+          <RotateCcw className="size-3.5" aria-hidden="true" /> Reiniciar partida
         </Button>
         <Button variant="ghost" size="sm" onClick={onChangeSetup}>
-          <Settings2 className="size-3.5" aria-hidden="true" /> Change setup
+          <Settings2 className="size-3.5" aria-hidden="true" /> Cambiar configuración
         </Button>
       </div>
     </header>

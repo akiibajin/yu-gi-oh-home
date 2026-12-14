@@ -41,7 +41,7 @@ export async function getSoundCatalog(): Promise<SoundboardSound[]> {
         const path = folder ? `${folder}/${entry.name}` : entry.name;
         if (entry.id === null) {
           await visitFolder(path);
-        } else if (/\.mpeg$/i.test(entry.name)) {
+        } else if (/\.(?:mpeg|mp3)$/i.test(entry.name)) {
           sounds.push({
             id: path,
             ...getSoundboardMetadata(path),

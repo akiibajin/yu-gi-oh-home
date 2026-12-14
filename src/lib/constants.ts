@@ -76,7 +76,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Home", href: "/" },
   { title: "Calculator", href: "/calc" },
   { title: "Card Maker", href: "/card-maker" },
-  { title: "Match Generator", href: "/match-generator" },
+  { title: "Creador de partidas", href: "/match-generator" },
 ];
 
 export const ROYAL_LP = 8000;

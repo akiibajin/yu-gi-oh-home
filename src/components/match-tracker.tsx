@@ -18,8 +18,7 @@ interface MatchTrackerProps {
 }
 
 export function MatchTracker({ lobby, players, isHost = false, onUpdate }: MatchTrackerProps) {
-  const activePlayers = players.filter((p) => p.active !== false);
-  const guestPlayers = activePlayers.filter((p) => !p.is_host);
+  const matchPlayers = players.filter((p) => p.active !== false);
 
   // Provide default values if match fields are missing (migration not run yet)
   const safeBestOf = lobby?.best_of ?? 1;
@@ -68,29 +67,32 @@ export function MatchTracker({ lobby, players, isHost = false, onUpdate }: Match
         </CardHeader>
 
         <div className="space-y-3">
-          {guestPlayers.map((guestPlayer) => (
+          {matchPlayers.map((matchPlayer) => (
             <div
-              key={guestPlayer.id}
+              key={matchPlayer.id}
               className="flex items-center justify-between p-3 bg-slate-950/30 rounded-lg"
             >
               <div className="flex items-center gap-3">
-                <span className="font-medium text-amber-100">{guestPlayer.player_name}</span>
+                <span className="font-medium text-amber-100">
+                  {matchPlayer.player_name}
+                  {matchPlayer.is_host ? " (Anfitrión)" : ""}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 {Array.from({ length: getWinsNeeded() }).map((_, i) => (
                   <div
                     key={i}
                     className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
-                      i < (guestPlayer.games_won || 0)
+                      i < (matchPlayer.games_won || 0)
                         ? "bg-amber-500 border-amber-400 text-slate-900"
                         : "border-slate-600 text-slate-600"
                     }`}
                   >
-                    {i < (guestPlayer.games_won || 0) ? "✓" : ""}
+                    {i < (matchPlayer.games_won || 0) ? "✓" : ""}
                   </div>
                 ))}
                 <span className="ml-2 text-2xl font-bold text-amber-100">
-                  {guestPlayer.games_won || 0}
+                  {matchPlayer.games_won || 0}
                 </span>
               </div>
             </div>

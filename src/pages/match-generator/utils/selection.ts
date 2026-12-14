@@ -44,7 +44,7 @@ export function getSelectionOrder(sideCount: number, players: RosterPlayer[]): S
 }
 
 export function getSlotLabel(slot: SelectionSlot) {
-  return `Side ${slot.sideIndex + 1} · ${slot.playerName}`;
+  return `Equipo ${slot.sideIndex + 1} · ${slot.playerName}`;
 }
 
 export function getSelectedByIdentity(

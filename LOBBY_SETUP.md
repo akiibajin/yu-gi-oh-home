@@ -2,13 +2,14 @@
 
 ## Database Migration Required
 
-To enable the timer, best-of-3 matches, dice roller, and duel history features, you need to apply the database migration:
+To enable the timer, best-of-3 matches, dice roller, duel history, and configurable starting life points, you need to apply the database migrations:
 
 ### Migration File
 
-`src-tauri/migrations/008_add_timer_and_match_tracking.sql`
+- `src-tauri/migrations/008_add_timer_and_match_tracking.sql`
+- `src-tauri/migrations/009_add_lobby_max_life_points.sql`
 
-This migration adds the following fields to your database:
+These migrations add the following fields and tables to your database:
 
 **lobbies table:**
 
@@ -17,6 +18,7 @@ This migration adds the following fields to your database:
 - `timer_last_update` - Last timer update timestamp
 - `best_of` - Match format (1, 3, or 5)
 - `current_game` - Current game number in the match
+- `max_life_points` - Starting and maximum life points for the lobby (defaults to 8000)
 
 **lobby_players table:**
 
@@ -35,6 +37,7 @@ If using a local Postgres database:
 
 ```bash
 psql -U your_user -d your_database -f src-tauri/migrations/008_add_timer_and_match_tracking.sql
+psql -U your_user -d your_database -f src-tauri/migrations/009_add_lobby_max_life_points.sql
 ```
 
 ### Defensive Code
@@ -43,9 +46,10 @@ The components have been updated with defensive code to provide default values i
 
 - Timer will default to 0 seconds, not running
 - Match tracker will default to single game format
-- All features will work but may show default/empty data until migration is applied
+- Existing lobbies without `max_life_points` use 8000 LP
+- Apply migration 009 before creating lobbies with configurable starting LP
 
-After applying the migration, restart the app to ensure all components load the new fields.
+After applying the migrations, restart the app to ensure all components load the new fields.
 
 ### Presence (required for inactive slot takeover)
 

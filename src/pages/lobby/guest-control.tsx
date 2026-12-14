@@ -20,6 +20,7 @@ import {
   setPlayerActive,
   updatePlayerAvatar,
   joinLobby,
+  DEFAULT_MAX_LIFE_POINTS,
   type LobbyPlayer,
   type Lobby,
 } from "@/lib/lobby";
@@ -64,12 +65,18 @@ export default function GuestControl() {
   const [saveMessage, setSaveMessage] = useState("");
   const [calcValue, setCalcValue] = useState("0");
   const [calculatorOpen, setCalculatorOpen] = useState(false);
-  const activeGuestPlayers = allPlayers.filter((p) => !p.is_host && p.active !== false);
+  const [winnerDialogPlayerId, setWinnerDialogPlayerId] = useState<string | null>(null);
+  const [recordingResult, setRecordingResult] = useState(false);
+  const [resultError, setResultError] = useState("");
+  const activePlayers = allPlayers.filter((p) => p.active !== false);
+  const activeGuestPlayers = activePlayers.filter((p) => !p.is_host);
   const joiningPlayer = allPlayers.find((p) => p.id === playerId) ?? null;
   const selectedPlayer = activeGuestPlayers.find((p) => p.id === selectedPlayerId) ?? null;
   const avatarDialogPlayer = activeGuestPlayers.find((p) => p.id === avatarDialogPlayerId) ?? null;
-  const canReportResult = activeGuestPlayers.length > 1;
+  const canReportResult = activePlayers.length > 1;
+  const winnerDialogPlayer = activePlayers.find((p) => p.id === winnerDialogPlayerId) ?? null;
   const presenceQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
+  const recordingResultRef = useRef(false);
   const queuedActiveRef = useRef<boolean | null>(null);
   const quittingRef = useRef(false);
   const queuePresence = (nextActive: boolean, force = false): Promise<boolean> => {
@@ -117,10 +124,10 @@ export default function GuestControl() {
   const updateLifePoints = async (currentCase: TCase) => {
     if (!selectedPlayer) return;
     const cases: Record<TCase, (lp?: number) => number> = {
-      half: (lp?: number) => Math.round((lp ?? 8000) / 2),
+      half: (lp?: number) => Math.round((lp ?? DEFAULT_MAX_LIFE_POINTS) / 2),
       otk: () => 0,
-      x2: (lp?: number) => (lp ?? 8000) * 2,
-      reset: () => 8000,
+      x2: (lp?: number) => (lp ?? DEFAULT_MAX_LIFE_POINTS) * 2,
+      reset: () => lobby?.max_life_points ?? DEFAULT_MAX_LIFE_POINTS,
     };
     await saveLifePoints(selectedPlayer, cases[currentCase](selectedPlayer.life_points));
   };
@@ -131,37 +138,55 @@ export default function GuestControl() {
       sum: (lp: number) => lp + Number(calcValue),
       rest: (lp: number) => lp - Number(calcValue),
     };
-    const newLifePoints = Math.max(0, cases[setCase](selectedPlayer.life_points ?? 8000));
+    const newLifePoints = Math.max(
+      0,
+      cases[setCase](selectedPlayer.life_points ?? DEFAULT_MAX_LIFE_POINTS),
+    );
     const ok = await saveLifePoints(selectedPlayer, newLifePoints);
     if (ok) setCalcValue("0");
   };
-  const recordWin = async (iWon: boolean) => {
-    if (!joiningPlayer || !lobby) return;
-    if (!canReportResult) return;
+  const recordWin = async () => {
+    if (!winnerDialogPlayer || !joiningPlayer || !lobby || !canReportResult) return;
+    if (recordingResultRef.current) return;
 
-    const opponents = activeGuestPlayers
-      .filter((p) => p.id !== joiningPlayer.id)
-      .sort((a, b) => (b.life_points ?? 0) - (a.life_points ?? 0));
-    const opponent = opponents[0];
-    if (!opponent) return;
+    const hostPlayer = activePlayers.find((p) => p.is_host);
+    if (!hostPlayer) {
+      setResultError("No se encontró al anfitrión de esta sala.");
+      return;
+    }
 
-    const winnerId = iWon ? joiningPlayer.id : opponent.id;
-    const durationSeconds = lobby.timer_seconds ?? 0;
+    recordingResultRef.current = true;
+    setRecordingResult(true);
+    setResultError("");
 
-    await recordGameResult(
-      lobbyId,
-      winnerId,
-      opponent.life_points,
-      joiningPlayer.life_points,
-      durationSeconds,
-    );
+    try {
+      const saved = await recordGameResult(
+        lobbyId,
+        winnerDialogPlayer.id,
+        hostPlayer.life_points,
+        joiningPlayer.life_points,
+        lobby.timer_seconds ?? 0,
+      );
 
-    // Refresh data
-    const updatedLobby = await getLobby(lobbyId);
-    if (updatedLobby) setLobby(updatedLobby);
+      if (!saved) {
+        setResultError("No se pudo guardar el resultado. Inténtalo de nuevo.");
+        return;
+      }
 
-    const updatedPlayers = await getLobbyPlayers(lobbyId);
-    setAllPlayers(updatedPlayers);
+      const [updatedLobby, updatedPlayers] = await Promise.all([
+        getLobby(lobbyId),
+        getLobbyPlayers(lobbyId),
+      ]);
+      if (updatedLobby) setLobby(updatedLobby);
+      setAllPlayers(updatedPlayers);
+      setWinnerDialogPlayerId(null);
+    } catch (error) {
+      console.error("Error reporting duel result:", error);
+      setResultError("Ocurrió un error al guardar el resultado. Inténtalo de nuevo.");
+    } finally {
+      recordingResultRef.current = false;
+      setRecordingResult(false);
+    }
   };
 
   const refreshLobby = async () => {
@@ -494,7 +519,8 @@ export default function GuestControl() {
             <div>
               <DialogTitle>Agregar jugador</DialogTitle>
               <DialogDescription className="px-0 py-1">
-                El nuevo jugador se agregará a esta sala con 8000 puntos de vida.
+                El nuevo jugador se agregará a esta sala con{" "}
+                {lobby?.max_life_points ?? DEFAULT_MAX_LIFE_POINTS} puntos de vida.
               </DialogDescription>
             </div>
           </DialogHeader>
@@ -723,44 +749,101 @@ export default function GuestControl() {
         <MatchTracker lobby={lobby} players={allPlayers} isHost={false} onUpdate={refreshLobby} />
       </div>
 
-      {(lobby?.best_of ?? 1) > 1 && (
-        <Card>
-          <CardHeader className="px-0 pt-0 pb-4">
-            <div className="flex items-center gap-3">
-              <TrophyIcon className="w-5 h-5 text-amber-400" />
-              <CardTitle className="text-lg">Reportar resultado del duelo</CardTitle>
-            </div>
-          </CardHeader>
-          <CardBody className="p-4 md:p-6">
-            <p className="text-sm text-amber-200/70 mb-4">Indica quién ganó este duelo:</p>
-            {!canReportResult ? (
-              <p className="text-sm text-amber-200/70 mb-4">
-                Necesitas al menos 2 jugadores activos para reportar.
-              </p>
-            ) : null}
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant="primary"
-                onClick={() => recordWin(true)}
-                disabled={!canReportResult}
-                className="h-16 flex flex-col gap-1"
-              >
-                <TrophyIcon className="w-5 h-5" />
-                <span>Gané</span>
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => recordWin(false)}
-                disabled={!canReportResult}
-                className="h-16 flex flex-col gap-1"
-              >
-                <XCircleIcon className="w-5 h-5" />
-                <span>Perdí</span>
-              </Button>
-            </div>
-          </CardBody>
-        </Card>
-      )}
+      <Card className="panel-glass-dark">
+        <CardHeader className="px-4 pb-2 pt-4">
+          <div className="flex items-center gap-3">
+            <TrophyIcon className="h-5 w-5 text-amber-400" />
+            <CardTitle className="text-lg">Declarar ganador</CardTitle>
+          </div>
+        </CardHeader>
+        <CardBody className="space-y-3 p-3 sm:p-4">
+          <p className="text-sm text-muted-foreground">
+            Elige quién ganó este duelo. Te pediremos confirmar antes de guardar el resultado.
+          </p>
+          {!canReportResult ? (
+            <p className="rounded-lg border border-border bg-background/30 p-3 text-sm text-muted-foreground">
+              Se necesitan al menos 2 jugadores activos para declarar un ganador.
+            </p>
+          ) : (
+            activePlayers.map((candidate) => {
+              const avatar = getSafeAvatarImages(candidate.player_name || candidate.avatar_url);
+              return (
+                <div
+                  key={candidate.id}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-background/30 p-3"
+                >
+                  <img src={avatar.standing} alt="" className="h-12 w-12 shrink-0 object-contain" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{candidate.player_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {candidate.is_host ? "Anfitrión" : "Jugador"} · {candidate.games_won ?? 0}{" "}
+                      victorias
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={recordingResult}
+                    onClick={() => {
+                      setWinnerDialogPlayerId(candidate.id);
+                      setResultError("");
+                    }}
+                    aria-label={`Declarar ganador a ${candidate.player_name}`}
+                    className="shrink-0"
+                  >
+                    <TrophyIcon className="mr-2 h-4 w-4" />
+                    Ganó
+                  </Button>
+                </div>
+              );
+            })
+          )}
+        </CardBody>
+      </Card>
+
+      <Dialog
+        open={winnerDialogPlayerId !== null}
+        onOpenChange={(open) => {
+          if (!recordingResult && !open) {
+            setWinnerDialogPlayerId(null);
+            setResultError("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar resultado</DialogTitle>
+            <DialogDescription>
+              {winnerDialogPlayer
+                ? `¿Confirmas que ${winnerDialogPlayer.player_name} ganó este duelo? Esta acción actualizará el marcador y el historial.`
+                : "El jugador seleccionado ya no está activo. Cierra este diálogo y elige a otro jugador."}
+            </DialogDescription>
+          </DialogHeader>
+          {resultError && (
+            <p role="alert" className="text-sm text-red-400">
+              {resultError}
+            </p>
+          )}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={recordingResult}
+              onClick={() => setWinnerDialogPlayerId(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              disabled={recordingResult || !winnerDialogPlayer || !canReportResult}
+              onClick={() => void recordWin()}
+            >
+              {recordingResult ? "Guardando…" : "Confirmar ganador"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Button
         type="button"

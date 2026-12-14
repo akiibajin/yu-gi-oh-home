@@ -108,7 +108,7 @@ export default function MatchGenerator() {
     setStarted(true);
     const firstSlot = selectionOrder[0];
     setAnnouncement(
-      firstSlot ? `${getSlotLabel(firstSlot)} is choosing first.` : "Match setup ready.",
+      firstSlot ? `${getSlotLabel(firstSlot)} elige primero.` : "Configuración de partida lista.",
     );
   };
 
@@ -128,8 +128,8 @@ export default function MatchGenerator() {
     setFocusedKey(null);
     setAnnouncement(
       nextSlot
-        ? `${getSlotLabel(activeSlot)} selected ${entry.displayName}. ${getSlotLabel(nextSlot)} is choosing next.`
-        : `${getSlotLabel(activeSlot)} selected ${entry.displayName}. All sides are ready.`,
+        ? `${getSlotLabel(activeSlot)} eligió ${entry.displayName}. Ahora elige ${getSlotLabel(nextSlot)}.`
+        : `${getSlotLabel(activeSlot)} eligió ${entry.displayName}. Todos los equipos están listos.`,
     );
   };
 
@@ -145,7 +145,9 @@ export default function MatchGenerator() {
     setFocusedKey(null);
     const firstSlot = selectionOrder[0];
     setAnnouncement(
-      firstSlot ? `Match reset. ${getSlotLabel(firstSlot)} is choosing first.` : "Match reset.",
+      firstSlot
+        ? `Partida reiniciada. ${getSlotLabel(firstSlot)} elige primero.`
+        : "Partida reiniciada.",
     );
   };
 
@@ -154,7 +156,7 @@ export default function MatchGenerator() {
     setHoveredKey(null);
     setFocusedKey(null);
     setStarted(false);
-    setAnnouncement("Setup changed. Configure the sides, players, and roster.");
+    setAnnouncement("Configuración cambiada. Ajusta los equipos, jugadores y personajes.");
   };
 
   if (!started) {
@@ -177,7 +179,7 @@ export default function MatchGenerator() {
   return (
     <section
       className="flex size-full min-h-0 flex-1 flex-col gap-3 overflow-hidden"
-      aria-label="Match generator"
+      aria-label="Creador de partidas"
     >
       <MatchHeader
         sideCount={sideCount}
@@ -210,7 +212,7 @@ export default function MatchGenerator() {
       />
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
-        {isComplete ? " Match selection complete." : ""}
+        {isComplete ? " Selección de partida completada." : ""}
       </p>
     </section>
   );

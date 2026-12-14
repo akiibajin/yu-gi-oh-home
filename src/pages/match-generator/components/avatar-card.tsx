@@ -35,7 +35,7 @@ export function AvatarCard({
       type="button"
       disabled={unavailable}
       aria-pressed={selected}
-      aria-label={`${entry.playerName}, ${entry.displayName}${unavailable ? `, ${unavailableReason ?? "unavailable"}${unavailableBy ? ` by ${unavailableBy}` : ""}` : ""}`}
+      aria-label={`${entry.playerName}, ${entry.displayName}${unavailable ? `, ${unavailableBy ? `ya elegido por ${unavailableBy}` : (unavailableReason ?? "no disponible")}` : ""}`}
       onMouseEnter={onHover}
       onMouseLeave={onClearHover}
       onFocus={onFocus}
@@ -50,7 +50,7 @@ export function AvatarCard({
       }`}
       title={
         unavailableBy
-          ? `Already selected by ${unavailableBy}`
+          ? `Ya seleccionado por ${unavailableBy}`
           : (unavailableReason ?? entry.displayName)
       }
     >
@@ -73,7 +73,7 @@ export function AvatarCard({
           <span
             className={`absolute right-1.5 top-1.5 rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase ${sideColor?.pickedBadge ?? "bg-primary text-primary-foreground"}`}
           >
-            Picked
+            Elegido
           </span>
         )}
         {unavailable && !selected && (
@@ -87,7 +87,7 @@ export function AvatarCard({
           {entry.displayName}
         </span>
         <span className="mt-0.5 block truncate font-mono text-[10px] text-muted-foreground">
-          {entry.category === "single" ? entry.ownerLabel : "Tag team"}
+          {entry.category === "single" ? entry.ownerLabel : "Dúo"}
           {unavailableBy ? ` · ${unavailableBy}` : ""}
         </span>
       </span>

@@ -23,7 +23,9 @@ function toDisplayName(value: string): string {
 export function getSoundboardMetadata(path: string): Pick<SoundboardSound, "name" | "category"> {
   const segments = path.split("/");
   const fileName = segments[segments.length - 1] ?? path;
-  const knownSound = SOUND_METADATA[fileName.toLocaleLowerCase()];
+  const normalizedFileName = fileName.toLocaleLowerCase();
+  const mpegEquivalent = normalizedFileName.replace(/\.mp3$/i, ".mpeg");
+  const knownSound = SOUND_METADATA[normalizedFileName] ?? SOUND_METADATA[mpegEquivalent];
   if (knownSound) return knownSound;
 
   const parentFolder = segments.length > 1 ? segments[segments.length - 2] : undefined;
@@ -111,4 +113,36 @@ export function cleanupSoundboardAudio() {
     releaseAudio(soundboardAudio);
     soundboardAudio = null;
   }
+}
+
+function getLifePointChangeSound(): SoundboardSound | null {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  if (!supabaseUrl || typeof window === "undefined") return null;
+
+  return {
+    id: "life-points-change",
+    name: "Life points changed",
+    category: "Duel",
+    url: `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/media/lp change 5ds.mp3`,
+  };
+}
+
+export function preloadLifePointChangeSfx() {
+  const sound = getLifePointChangeSound();
+  if (!sound) return;
+
+  const soundUrl = new URL(sound.url, window.location.href).href;
+  if (soundboardAudio && soundboardAudio.src !== soundUrl) {
+    releaseAudio(soundboardAudio);
+    soundboardAudio = null;
+  }
+  if (!soundboardAudio) soundboardAudio = getAudio(soundUrl);
+  soundboardAudio?.load();
+}
+
+export function playLifePointChangeSfx() {
+  const sound = getLifePointChangeSound();
+  if (!sound) return;
+
+  void playSoundboardSound(sound, { onEnded: () => {}, onError: () => {} });
 }

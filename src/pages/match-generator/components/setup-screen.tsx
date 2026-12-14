@@ -47,9 +47,11 @@ export function SetupScreen({
             <Swords className="size-6" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Local match</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+              Partida local
+            </p>
             <h1 className="font-display text-2xl font-black uppercase tracking-wide">
-              Match setup
+              Configuración de partida
             </h1>
           </div>
         </div>
@@ -61,7 +63,7 @@ export function SetupScreen({
                 1
               </span>
               <h2 id="side-count-title" className="font-display font-bold uppercase tracking-wide">
-                Number of sides
+                Número de equipos
               </h2>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -89,7 +91,7 @@ export function SetupScreen({
               })}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Side colors stay consistent: red, blue, yellow, then green.
+              Los colores de los equipos son siempre los mismos: rojo, azul, amarillo y verde.
             </p>
           </section>
 
@@ -99,11 +101,11 @@ export function SetupScreen({
                 2
               </span>
               <h2 id="players-title" className="font-display font-bold uppercase tracking-wide">
-                Select players
+                Seleccionar jugadores
               </h2>
               <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <Users className="size-3.5" aria-hidden="true" /> {selectedPlayerIds.length}{" "}
-                selected
+                seleccionados
               </span>
             </div>
             <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto pr-1">
@@ -134,13 +136,13 @@ export function SetupScreen({
               })}
               {players.length === 0 && (
                 <p className="col-span-2 border border-border bg-surface-1 p-3 text-sm text-muted-foreground">
-                  No players are available in this roster mode.
+                  No hay jugadores disponibles para este modo de selección.
                 </p>
               )}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Choose at least one player per side. Only selected players&apos; avatar cards will be
-              available.
+              Elige al menos un jugador por equipo. Solo estarán disponibles las cartas de personaje
+              de los jugadores seleccionados.
             </p>
           </section>
 
@@ -150,10 +152,10 @@ export function SetupScreen({
                 3
               </span>
               <h2 id="roster-mode-title" className="font-display font-bold uppercase tracking-wide">
-                Avatar roster
+                Selección de personajes
               </h2>
               <span className="ml-auto text-xs text-muted-foreground">
-                {players.length} available players
+                {players.length} jugadores disponibles
               </span>
             </div>
             <div className="grid gap-2 md:grid-cols-3">
@@ -189,16 +191,16 @@ export function SetupScreen({
             className="mt-5 border border-amber-500/40 bg-surface-1 p-3 text-sm text-amber-100"
             role="alert"
           >
-            Select at least one available player for each side before starting the match.
+            Selecciona al menos un jugador disponible para cada equipo antes de comenzar la partida.
           </p>
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <p className="text-xs text-muted-foreground">
-            Picks stay on this device and are cleared when the match is reset.
+            Las selecciones se guardan en este dispositivo y se borran al reiniciar la partida.
           </p>
           <Button onClick={onStart} disabled={!hasEnoughPlayers}>
-            <Swords className="size-4" aria-hidden="true" /> Start match
+            <Swords className="size-4" aria-hidden="true" /> Comenzar partida
           </Button>
         </div>
       </section>

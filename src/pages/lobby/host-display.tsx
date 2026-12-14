@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { SkeletonCard } from "@/components/ui/skeleton";
@@ -18,6 +18,7 @@ import {
   closeLobby,
   getLobby,
   setPlayerActive,
+  DEFAULT_MAX_LIFE_POINTS,
   type LobbyPlayer,
   type Lobby,
 } from "@/lib/lobby";
@@ -29,6 +30,7 @@ import QRCodeReact from "react-qr-code";
 
 import { CopyIcon, CrownIcon, UsersIcon, QrCodeIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { playLifePointChangeSfx, preloadLifePointChangeSfx } from "@/lib/sfx";
 
 const QRCode = QRCodeReact as any;
 
@@ -39,6 +41,7 @@ export default function HostDisplay() {
   const navigate = useNavigate();
   const code = searchParams.get("code");
   const [players, setPlayers] = useState<LobbyPlayer[]>([]);
+  const previousLifePointsRef = useRef<Map<string, number> | null>(null);
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const requestedMockCount = Number(searchParams.get("mockPlayers"));
   const mockPlayerCount = Number.isFinite(requestedMockCount)
@@ -113,6 +116,10 @@ export default function HostDisplay() {
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
+  useEffect(() => {
+    if (mockPlayerCount === 0) preloadLifePointChangeSfx();
+  }, [mockPlayerCount]);
+
   const handleCloseLobby = () => {
     setCloseDialogOpen(true);
   };
@@ -182,10 +189,31 @@ export default function HostDisplay() {
     let channel: unknown = null;
     let lobbyChannel: unknown = null;
     let pollId: number | undefined;
+    previousLifePointsRef.current = null;
+
+    const applyPlayerUpdates = (updatedPlayers: LobbyPlayer[]) => {
+      const previousLifePoints = previousLifePointsRef.current;
+      const hasDisplayedPlayerChanged =
+        mockPlayerCount === 0 &&
+        previousLifePoints !== null &&
+        updatedPlayers.some(
+          (player) =>
+            !player.is_host &&
+            player.active !== false &&
+            previousLifePoints.has(player.id) &&
+            previousLifePoints.get(player.id) !== player.life_points,
+        );
+
+      if (hasDisplayedPlayerChanged) playLifePointChangeSfx();
+      previousLifePointsRef.current = new Map(
+        updatedPlayers.map((player) => [player.id, player.life_points]),
+      );
+      setPlayers(updatedPlayers);
+    };
 
     const refreshPlayers = async () => {
       const updatedPlayers = await getLobbyPlayers(lobbyId);
-      setPlayers(updatedPlayers);
+      applyPlayerUpdates(updatedPlayers);
     };
 
     const initializeLobby = async () => {
@@ -198,7 +226,7 @@ export default function HostDisplay() {
 
       // Subscribe to player changes
       channel = await subscribeLobbyPlayers(lobbyId, (updatedPlayers) => {
-        setPlayers(updatedPlayers);
+        applyPlayerUpdates(updatedPlayers);
       });
 
       // Subscribe to lobby changes (for timer)
@@ -227,7 +255,7 @@ export default function HostDisplay() {
         (lobbyChannel as { unsubscribe: () => void }).unsubscribe();
       }
     };
-  }, [lobbyId]);
+  }, [lobbyId, mockPlayerCount]);
 
   if (loading) {
     return (
@@ -274,7 +302,7 @@ export default function HostDisplay() {
               <LobbyPlayerCard
                 key={player.id}
                 player={player}
-                maxLifePoints={8000}
+                maxLifePoints={lobby.max_life_points ?? DEFAULT_MAX_LIFE_POINTS}
                 counterSize={scoreboardCounterSize}
                 fillCard
                 onQuit={mockPlayerCount > 0 ? undefined : () => requestKickGuest(player)}
@@ -364,7 +392,11 @@ export default function HostDisplay() {
           <CardBody className="p-6 md:p-8">
             <div className="flex size-full relative z-10 bg-transparent flex-1 flex-wrap justify-center gap-4 opacity-70">
               {inactiveGuests.map((player) => (
-                <LobbyPlayerCard key={player.id} player={player} maxLifePoints={8000} />
+                <LobbyPlayerCard
+                  key={player.id}
+                  player={player}
+                  maxLifePoints={lobby.max_life_points ?? DEFAULT_MAX_LIFE_POINTS}
+                />
               ))}
             </div>
           </CardBody>

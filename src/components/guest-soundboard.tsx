@@ -267,7 +267,7 @@ export function GuestSoundboard() {
               </div>
             ) : sounds.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No hay archivos .mpeg disponibles en el soundboard.
+                No hay archivos .mp3 o .mpeg disponibles en el soundboard.
               </p>
             ) : (
               sounds.map((sound) => {

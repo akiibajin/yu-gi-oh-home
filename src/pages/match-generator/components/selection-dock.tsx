@@ -61,9 +61,9 @@ function CatalogGroup({
             unavailableBy={selectedBy ? getSlotLabel(selectedBy) : undefined}
             unavailableReason={
               selectedBy
-                ? "Already selected"
+                ? "Personaje ya seleccionado"
                 : !isSelectedPlayer
-                  ? "Player not selected"
+                  ? "Jugador no seleccionado"
                   : undefined
             }
             sideColor={sideColor}
@@ -100,14 +100,14 @@ export function SelectionDock({
   return (
     <section
       className="flex min-h-0 flex-1 flex-col border border-border bg-surface-0 p-2"
-      aria-label="Avatar selection cards"
+      aria-label="Cartas de selección de personajes"
     >
       <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
         <p className="truncate text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {activeSlot ? `${getSlotLabel(activeSlot)} · Select a character` : "Matchup complete"}
+          {activeSlot ? `${getSlotLabel(activeSlot)} · Elige un personaje` : "Selección completada"}
         </p>
         <p className="shrink-0 text-[10px] text-muted-foreground">
-          {activeSlot ? `${availableCount} available` : "All picks locked in"}
+          {activeSlot ? `${availableCount} disponibles` : "Todos los personajes elegidos"}
         </p>
       </div>
 
@@ -132,15 +132,15 @@ export function SelectionDock({
             className="h-auto min-h-16 w-full flex-col gap-1 px-2 py-3 text-[10px] md:min-h-20 md:text-xs"
             aria-label={
               activeSlot
-                ? `Choose a random avatar for ${getSlotLabel(activeSlot)}`
-                : "Match selection complete"
+                ? `Elegir un personaje aleatorio para ${getSlotLabel(activeSlot)}`
+                : "Selección de partida completada"
             }
           >
             <Dices className="size-5" aria-hidden="true" />
-            <span>Random</span>
+            <span>Aleatorio</span>
           </Button>
           <span className="mt-2 text-center text-[9px] uppercase leading-tight text-muted-foreground">
-            {activeSlot ? "Random pick" : "Ready"}
+            {activeSlot ? "Selección aleatoria" : "Listo"}
           </span>
         </div>
 

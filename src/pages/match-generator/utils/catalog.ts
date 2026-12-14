@@ -34,7 +34,7 @@ export function buildCatalog(mode: RosterMode): CatalogEntry[] {
         key: `tag:${key}`,
         image: images.standing,
         identity: `tag-identity:${normalizeIdentity(tagIdentity)}`,
-        ownerLabel: "Tag team",
+        ownerLabel: "Dúo",
         playerName: tagIdentity,
         displayName: teammate ? `${tagIdentity} + ${teammate}` : key,
         category: "tag",

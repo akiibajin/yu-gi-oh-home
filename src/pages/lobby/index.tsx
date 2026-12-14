@@ -80,8 +80,8 @@ export default function LobbyIndex() {
   };
 
   return (
-    <div className="space-y-6 flex size-full flex-1 items-center justify-center">
-      <Card>
+    <div className="flex size-full min-w-0 flex-1 items-center justify-center space-y-6">
+      <Card className="w-full min-w-0 max-w-5xl">
         <CardHeader className="px-0 pt-0">
           <div className="items-start lg:items-center flex justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export default function LobbyIndex() {
             </Button>
           </div>
         </CardHeader>
-        <CardBody className="flex flex-col gap-4 lg:gap-6 md:p-8 min-w-3xs md:min-w-sm lg:min-w-2xl">
+        <CardBody className="flex w-full min-w-0 flex-col gap-4 md:p-8 lg:gap-6">
           {error && (
             <div className="p-4 bg-red-950/30 border border-red-900/50 rounded-lg">
               <Badge variant="danger" className="mb-2">

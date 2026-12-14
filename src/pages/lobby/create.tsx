@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader, CardMeta, CardTitle } from "@/components/ui/card";
-import { createLobby } from "@/lib/lobby";
+import { createLobby, DEFAULT_MAX_LIFE_POINTS } from "@/lib/lobby";
+import { Input } from "@/components/ui/input";
 import { CrownIcon } from "lucide-react";
 
 const HOST_DISPLAY_NAME = "Host";
@@ -12,13 +13,29 @@ export default function CreateLobby() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [maxLifePoints, setMaxLifePoints] = useState(String(DEFAULT_MAX_LIFE_POINTS));
 
   const handleCreateLobby = async () => {
+    const parsedMaxLifePoints = Number(maxLifePoints);
+    if (
+      !Number.isSafeInteger(parsedMaxLifePoints) ||
+      parsedMaxLifePoints <= 0 ||
+      parsedMaxLifePoints > 2_147_483_647
+    ) {
+      setError("Los puntos de vida máximos deben ser un entero entre 1 y 2147483647.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
-      const result = await createLobby(HOST_DISPLAY_NAME);
+      const result = await createLobby(
+        HOST_DISPLAY_NAME,
+        undefined,
+        undefined,
+        parsedMaxLifePoints,
+      );
 
       if (result) {
         // Navigate to host display with lobby data
@@ -55,6 +72,26 @@ export default function CreateLobby() {
                 <p className="text-sm text-red-200">{error}</p>
               </div>
             )}
+
+            <div className="space-y-2">
+              <label htmlFor="max-life-points" className="text-sm font-medium text-amber-100">
+                Puntos de vida iniciales
+              </label>
+              <Input
+                id="max-life-points"
+                type="number"
+                min="1"
+                max="2147483647"
+                step="1"
+                value={maxLifePoints}
+                onChange={(event) => setMaxLifePoints(event.target.value)}
+                disabled={loading}
+                required
+              />
+              <p className="text-xs text-muted-foreground">
+                Este valor también se usará al reiniciar la partida.
+              </p>
+            </div>
 
             <Button onClick={handleCreateLobby} disabled={loading} className="w-full">
               {loading ? "Creando..." : "Crear sala"}

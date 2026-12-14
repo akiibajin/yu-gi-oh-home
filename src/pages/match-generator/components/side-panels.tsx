@@ -32,14 +32,14 @@ export function SidePanels({
         return (
           <section
             key={sideIndex}
-            aria-label={`Side ${sideNumber}, ${color.name}`}
+            aria-label={`Equipo ${sideNumber}, ${color.name}`}
             className={`flex min-h-0 w-full flex-col border ${color.border} ${color.panel}`}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-current/15 px-3 py-2">
               <h2
                 className={`font-display text-sm font-black uppercase tracking-wider ${color.text}`}
               >
-                Side {sideNumber}
+                Equipo {sideNumber}
               </h2>
               <span
                 className={`rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase ${color.badge}`}
@@ -79,16 +79,16 @@ export function SidePanels({
                         className={`truncate font-mono text-[10px] font-bold uppercase ${isActive ? "text-primary" : "text-muted-foreground"}`}
                       >
                         {getSlotLabel(slot)}
-                        {isActive ? " · PICKING" : ""}
+                        {isActive ? " · ELIGIENDO" : ""}
                       </p>
                       <p className="mt-1 truncate font-display text-xs font-bold uppercase text-foreground">
                         {shownEntry?.displayName ??
-                          (isActive ? "Choose an avatar" : "Waiting for pick")}
+                          (isActive ? "Elige un personaje" : "Esperando selección")}
                       </p>
                       {shownEntry && (
                         <p className="truncate text-[10px] text-muted-foreground">
-                          {shownEntry.category === "single" ? shownEntry.ownerLabel : "Tag team"}
-                          {preview ? " · preview" : ""}
+                          {shownEntry.category === "single" ? shownEntry.ownerLabel : "Dúo"}
+                          {preview ? " · vista previa" : ""}
                         </p>
                       )}
                     </div>
