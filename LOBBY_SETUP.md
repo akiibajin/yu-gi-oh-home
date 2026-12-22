@@ -8,6 +8,7 @@ To enable the timer, best-of-3 matches, dice roller, duel history, and configura
 
 - `src-tauri/migrations/008_add_timer_and_match_tracking.sql`
 - `src-tauri/migrations/009_add_lobby_max_life_points.sql`
+- `src-tauri/migrations/010_lobby_capabilities.sql`
 
 These migrations add the following fields and tables to your database:
 
@@ -49,6 +50,14 @@ The components have been updated with defensive code to provide default values i
 - Existing lobbies without `max_life_points` use 8000 LP
 - Apply migration 009 before creating lobbies with configurable starting LP
 
+Migration 010 must be applied last, after the base schema, timer/match and max-life-points migrations, and the presence-column change below. It enables RLS on `lobbies` and `lobby_players`, removes the old Auth-based lobby policies, and adds anonymous capability validation. The updated app requires these RPCs; applying the migration also blocks direct lobby writes from older app versions, so coordinate the database migration and app rollout.
+
+The app stores each host/player capability in local storage and sends it in the `x-lobby-capability` request header. Capabilities are bearer secrets: do not copy them into URLs or logs. Reinstalling/clearing app data loses the saved host capability, so host re-entry from that device will no longer work.
+
+The six-character lobby code remains the public admission code. Anyone who can join with that code can receive a player capability, including reclaiming an inactive guest slot; the code is not a secret for protecting an existing membership. Active lobbies and their player lists remain publicly readable to support lobby discovery and inactive-slot selection. These capabilities restrict direct table access to admitted lobby participants, but do not prevent public lobby admission or malicious changes by a participant.
+
+Migration 010 only applies RLS to `lobbies` and `lobby_players`. Review policies for `duel_history` and `dice_rolls` separately if those tables are exposed through PostgREST.
+
 After applying the migrations, restart the app to ensure all components load the new fields.
 
 ### Presence (required for inactive slot takeover)
@@ -63,8 +72,10 @@ alter table public.lobby_players
 
 -- Optional but recommended for faster lookups.
 create index if not exists lobby_players_lobby_id_active_idx
-	on public.lobby_players (lobby_id, active);
+	 on public.lobby_players (lobby_id, active);
 ```
+
+After adding the presence column, apply `src-tauri/migrations/010_lobby_capabilities.sql`.
 
 ## New Features
 

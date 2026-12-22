@@ -39,7 +39,7 @@ export function LobbyPlayerCard({
         ? (avatar.risk ?? avatar.standing)
         : (avatar.lost ?? avatar.risk ?? avatar.standing);
   const displaySize = counterSize ?? (isMobile ? 200 : 250);
-  const scoreFontSize = Math.min(56, Math.max(24, Math.round(displaySize * 0.25)));
+  const scoreFontSize = Math.min(64, Math.max(24, Math.round(displaySize * 0.3)));
   const lifePointsCounter = (
     <LifePointsCounter
       strokeWidth={counterSize ? Math.max(10, Math.round(displaySize * 0.072)) : isMobile ? 15 : 18}

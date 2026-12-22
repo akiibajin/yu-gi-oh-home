@@ -1,4 +1,9 @@
-import getAdminClient from "@/config/supabase";
+import getSupabaseClient, { getLobbyClient } from "@/config/supabase";
+import {
+  forgetLobbyCapabilities,
+  storeLobbyCapability,
+  type LobbyCapabilityRole,
+} from "@/lib/lobby-capability";
 
 export const DEFAULT_MAX_LIFE_POINTS = 8000;
 
@@ -54,10 +59,29 @@ export interface DiceRoll {
   rolled_at: string;
 }
 
+export async function verifyLobbyCapability(
+  lobbyId: string,
+  playerId: string,
+  role: LobbyCapabilityRole,
+): Promise<boolean> {
+  try {
+    const client = await getLobbyClient(lobbyId, playerId, role);
+    const { data, error } = await client.rpc("verify_lobby_capability", {
+      p_lobby_id: lobbyId,
+      p_player_id: playerId,
+      p_role: role,
+    });
+    return !error && data === true;
+  } catch (error) {
+    console.error("Error verifying lobby capability:", error);
+    return false;
+  }
+}
+
 // Get all active lobbies
 export async function getActiveLobbies(): Promise<Lobby[]> {
   try {
-    const client = await getAdminClient();
+    const client = await getSupabaseClient();
     const { data, error } = await client
       .from("lobbies")
       .select()
@@ -90,49 +114,39 @@ function generateLobbyCode(): string {
 export async function createLobby(
   hostName: string,
   avatarUrl?: string,
-  userId?: string,
   maxLifePoints = DEFAULT_MAX_LIFE_POINTS,
 ): Promise<{ lobby: Lobby; player: LobbyPlayer } | null> {
   try {
-    const client = await getAdminClient();
-    const lobbyCode = generateLobbyCode();
+    const client = await getSupabaseClient();
+    const { data, error } = await client.rpc("create_lobby_with_capability", {
+      p_host_name: hostName,
+      p_avatar_url: avatarUrl ?? null,
+      p_lobby_code: generateLobbyCode(),
+      p_max_life_points: maxLifePoints,
+    });
 
-    // Create lobby
-    const { data: lobby, error: lobbyError } = await client
-      .from("lobbies")
-      .insert({
-        host_user_id: userId || null,
-        lobby_code: lobbyCode,
-        max_life_points: maxLifePoints,
-      })
-      .select()
-      .single();
-
-    if (lobbyError || !lobby) {
-      console.error("Error creating lobby:", lobbyError);
+    if (error || !data) {
+      console.error("Error creating lobby:", error);
       return null;
     }
 
-    // Create host player
-    const { data: player, error: playerError } = await client
-      .from("lobby_players")
-      .insert({
-        lobby_id: lobby.id,
-        player_name: hostName,
-        is_host: true,
-        life_points: maxLifePoints,
-        avatar_url: avatarUrl || null,
-        active: true,
-      })
-      .select()
-      .single();
-
-    if (playerError || !player) {
-      console.error("Error creating host player:", playerError);
+    const result = data as unknown as {
+      lobby: Lobby;
+      player: LobbyPlayer;
+      capability: string;
+    };
+    if (!result.lobby?.id || !result.player?.id || !result.capability) {
+      console.error("Lobby creation returned an invalid capability response");
       return null;
     }
 
-    return { lobby, player };
+    storeLobbyCapability({
+      lobbyId: result.lobby.id,
+      playerId: result.player.id,
+      role: "host",
+      token: result.capability,
+    });
+    return { lobby: result.lobby, player: result.player };
   } catch (error) {
     console.error("Error in createLobby:", error);
     return null;
@@ -142,7 +156,7 @@ export async function createLobby(
 // Get lobby by code
 export async function getLobbyByCode(lobbyCode: string): Promise<Lobby | null> {
   try {
-    const client = await getAdminClient();
+    const client = await getSupabaseClient();
     const { data, error } = await client
       .from("lobbies")
       .select()
@@ -170,72 +184,59 @@ export async function joinLobby(
   takeOverPlayerId?: string,
 ): Promise<{ lobby: Lobby; player: LobbyPlayer } | null> {
   try {
-    const client = await getAdminClient();
+    const client = await getSupabaseClient();
+    const { data, error } = await client.rpc("join_lobby_with_capability", {
+      p_lobby_code: lobbyCode.toUpperCase(),
+      p_player_name: playerName,
+      p_avatar_url: avatarUrl ?? null,
+      p_take_over_player_id: takeOverPlayerId ?? null,
+    });
 
-    // Find lobby by code
-    const { data: lobby, error: lobbyError } = await client
-      .from("lobbies")
-      .select()
-      .eq("lobby_code", lobbyCode.toUpperCase())
-      .eq("is_active", true)
-      .single();
-
-    if (lobbyError || !lobby) {
-      console.error("Error finding lobby:", lobbyError);
+    if (error || !data) {
+      console.error("Error joining lobby:", error);
       return null;
     }
 
-    if (takeOverPlayerId) {
-      const { data: reclaimed, error: reclaimError } = await client
-        .from("lobby_players")
-        .update({ active: true })
-        .eq("id", takeOverPlayerId)
-        .eq("lobby_id", lobby.id)
-        .eq("is_host", false)
-        .eq("active", false)
-        .select()
-        .single();
-
-      if (reclaimError || !reclaimed) {
-        console.error("Error reclaiming inactive player:", reclaimError);
-        return null;
-      }
-
-      return { lobby, player: reclaimed };
-    }
-
-    // Create player
-    const { data: player, error: playerError } = await client
-      .from("lobby_players")
-      .insert({
-        lobby_id: lobby.id,
-        player_name: playerName,
-        is_host: false,
-        life_points: lobby.max_life_points ?? DEFAULT_MAX_LIFE_POINTS,
-        avatar_url: avatarUrl || null,
-        active: true,
-      })
-      .select()
-      .single();
-
-    if (playerError || !player) {
-      console.error("Error creating player:", playerError);
+    const result = data as unknown as {
+      lobby: Lobby;
+      player: LobbyPlayer;
+      capability: string;
+    };
+    if (!result.lobby?.id || !result.player?.id || !result.capability) {
+      console.error("Lobby join returned an invalid capability response");
       return null;
     }
 
-    return { lobby, player };
+    storeLobbyCapability({
+      lobbyId: result.lobby.id,
+      playerId: result.player.id,
+      role: "player",
+      token: result.capability,
+    });
+    return { lobby: result.lobby, player: result.player };
   } catch (error) {
     console.error("Error in joinLobby:", error);
     return null;
   }
 }
 
-export async function setPlayerActive(playerId: string, active: boolean): Promise<boolean> {
+export async function setPlayerActive(
+  lobbyId: string,
+  playerId: string,
+  active: boolean,
+  actorPlayerId?: string,
+): Promise<boolean> {
   try {
-    const client = await getAdminClient();
-    const { error } = await client.from("lobby_players").update({ active }).eq("id", playerId);
+    const client = await getLobbyClient(lobbyId, actorPlayerId);
+    const { data, error } = await client
+      .from("lobby_players")
+      .update({ active })
+      .eq("id", playerId)
+      .eq("lobby_id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error updating player active:", error);
       return false;
     }
@@ -247,16 +248,23 @@ export async function setPlayerActive(playerId: string, active: boolean): Promis
   }
 }
 
-export async function updatePlayerAvatar(playerId: string, avatarKey: string): Promise<boolean> {
+export async function updatePlayerAvatar(
+  lobbyId: string,
+  playerId: string,
+  avatarKey: string,
+): Promise<boolean> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     // Compatibility: the UI historically treats `player_name` as avatar key.
-    const { error } = await client
+    const { data, error } = await client
       .from("lobby_players")
       .update({ player_name: avatarKey, avatar_url: avatarKey })
-      .eq("id", playerId);
+      .eq("id", playerId)
+      .eq("lobby_id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error updating player avatar:", error);
       return false;
     }
@@ -271,7 +279,7 @@ export async function updatePlayerAvatar(playerId: string, avatarKey: string): P
 // Get all players in a lobby
 export async function getLobbyPlayers(lobbyId: string): Promise<LobbyPlayer[]> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const { data, error } = await client
       .from("lobby_players")
       .select()
@@ -292,17 +300,22 @@ export async function getLobbyPlayers(lobbyId: string): Promise<LobbyPlayer[]> {
 
 // Update player life points
 export async function updatePlayerLifePoints(
+  lobbyId: string,
   playerId: string,
   lifePoints: number,
+  actorPlayerId?: string,
 ): Promise<boolean> {
   try {
-    const client = await getAdminClient();
-    const { error } = await client
+    const client = await getLobbyClient(lobbyId, actorPlayerId);
+    const { data, error } = await client
       .from("lobby_players")
       .update({ life_points: lifePoints })
-      .eq("id", playerId);
+      .eq("id", playerId)
+      .eq("lobby_id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error updating life points:", error);
       return false;
     }
@@ -320,7 +333,7 @@ export async function subscribeLobbyPlayers(
   callback: (players: LobbyPlayer[]) => void,
 ) {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
 
     const channel = client
       .channel(`lobby_${lobbyId}`)
@@ -350,14 +363,20 @@ export async function subscribeLobbyPlayers(
 // Close a lobby
 export async function closeLobby(lobbyId: string): Promise<boolean> {
   try {
-    const client = await getAdminClient();
-    const { error } = await client.from("lobbies").update({ is_active: false }).eq("id", lobbyId);
+    const client = await getLobbyClient(lobbyId, undefined, "host");
+    const { data, error } = await client
+      .from("lobbies")
+      .update({ is_active: false })
+      .eq("id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error closing lobby:", error);
       return false;
     }
 
+    forgetLobbyCapabilities(lobbyId);
     return true;
   } catch (error) {
     console.error("Error in closeLobby:", error);
@@ -368,7 +387,7 @@ export async function closeLobby(lobbyId: string): Promise<boolean> {
 // Get lobby by id
 export async function getLobby(lobbyId: string): Promise<Lobby | null> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const { data, error } = await client.from("lobbies").select().eq("id", lobbyId).single();
 
     if (error) {
@@ -386,16 +405,18 @@ export async function getLobby(lobbyId: string): Promise<Lobby | null> {
 // Timer controls
 export async function startTimer(lobbyId: string): Promise<boolean> {
   try {
-    const client = await getAdminClient();
-    const { error } = await client
+    const client = await getLobbyClient(lobbyId);
+    const { data, error } = await client
       .from("lobbies")
       .update({
         timer_running: true,
         timer_last_update: new Date().toISOString(),
       })
-      .eq("id", lobbyId);
+      .eq("id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error starting timer:", error);
       return false;
     }
@@ -409,7 +430,7 @@ export async function startTimer(lobbyId: string): Promise<boolean> {
 
 export async function pauseTimer(lobbyId: string): Promise<boolean> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const lobby = await getLobby(lobbyId);
     if (!lobby) return false;
 
@@ -419,16 +440,18 @@ export async function pauseTimer(lobbyId: string): Promise<boolean> {
     const elapsedSeconds = Math.floor((now.getTime() - lastUpdate.getTime()) / 1000);
     const newSeconds = lobby.timer_seconds + (lobby.timer_running ? elapsedSeconds : 0);
 
-    const { error } = await client
+    const { data, error } = await client
       .from("lobbies")
       .update({
         timer_running: false,
         timer_seconds: newSeconds,
         timer_last_update: now.toISOString(),
       })
-      .eq("id", lobbyId);
+      .eq("id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error pausing timer:", error);
       return false;
     }
@@ -442,17 +465,19 @@ export async function pauseTimer(lobbyId: string): Promise<boolean> {
 
 export async function resetTimer(lobbyId: string): Promise<boolean> {
   try {
-    const client = await getAdminClient();
-    const { error } = await client
+    const client = await getLobbyClient(lobbyId);
+    const { data, error } = await client
       .from("lobbies")
       .update({
         timer_seconds: 0,
         timer_running: false,
         timer_last_update: new Date().toISOString(),
       })
-      .eq("id", lobbyId);
+      .eq("id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error resetting timer:", error);
       return false;
     }
@@ -467,7 +492,7 @@ export async function resetTimer(lobbyId: string): Promise<boolean> {
 // Subscribe to lobby changes (for timer updates)
 export async function subscribeLobby(lobbyId: string, callback: (lobby: Lobby) => void) {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
 
     const channel = client
       .channel(`lobby_meta_${lobbyId}`)
@@ -502,7 +527,7 @@ export async function recordGameResult(
   durationSeconds: number,
 ): Promise<boolean> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const lobby = await getLobby(lobbyId);
     if (!lobby) return false;
 
@@ -535,13 +560,15 @@ export async function recordGameResult(
     }
 
     // Update winner's game count
-    const { error: winnerUpdateError } = await client
+    const { data: winnerUpdate, error: winnerUpdateError } = await client
       .from("lobby_players")
       .update({ games_won: (winner.data.games_won || 0) + 1 })
       .eq("id", winnerId)
-      .eq("lobby_id", lobbyId);
+      .eq("lobby_id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (winnerUpdateError) {
+    if (winnerUpdateError || !winnerUpdate) {
       console.error("Error updating winner's game count:", winnerUpdateError);
       return false;
     }
@@ -549,11 +576,13 @@ export async function recordGameResult(
     // Update current game number
     const newGameNumber = lobby.current_game + 1;
     if (newGameNumber <= lobby.best_of) {
-      const { error: gameUpdateError } = await client
+      const { data: gameUpdate, error: gameUpdateError } = await client
         .from("lobbies")
         .update({ current_game: newGameNumber })
-        .eq("id", lobbyId);
-      if (gameUpdateError) {
+        .eq("id", lobbyId)
+        .select("id")
+        .maybeSingle();
+      if (gameUpdateError || !gameUpdate) {
         console.error("Error updating current game:", gameUpdateError);
         return false;
       }
@@ -568,19 +597,29 @@ export async function recordGameResult(
 
 export async function updateMatchFormat(lobbyId: string, bestOf: number): Promise<boolean> {
   try {
-    const client = await getAdminClient();
-    const { error } = await client
+    const client = await getLobbyClient(lobbyId);
+    const { data, error } = await client
       .from("lobbies")
       .update({ best_of: bestOf, current_game: 1 })
-      .eq("id", lobbyId);
+      .eq("id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       console.error("Error updating match format:", error);
       return false;
     }
 
     // Reset all player game counts
-    await client.from("lobby_players").update({ games_won: 0 }).eq("lobby_id", lobbyId);
+    const { data: resetPlayers, error: resetPlayersError } = await client
+      .from("lobby_players")
+      .update({ games_won: 0 })
+      .eq("lobby_id", lobbyId)
+      .select("id");
+    if (resetPlayersError || !resetPlayers?.length) {
+      console.error("Error resetting player game counts:", resetPlayersError);
+      return false;
+    }
 
     return true;
   } catch (error) {
@@ -591,7 +630,7 @@ export async function updateMatchFormat(lobbyId: string, bestOf: number): Promis
 
 export async function resetMatch(lobbyId: string): Promise<boolean> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const { data: lobby, error: fetchLobbyError } = await client
       .from("lobbies")
       .select("max_life_points")
@@ -604,22 +643,25 @@ export async function resetMatch(lobbyId: string): Promise<boolean> {
     }
 
     const maxLifePoints = lobby.max_life_points ?? DEFAULT_MAX_LIFE_POINTS;
-    const { error: lobbyError } = await client
+    const { data: lobbyUpdate, error: lobbyError } = await client
       .from("lobbies")
       .update({ current_game: 1 })
-      .eq("id", lobbyId);
+      .eq("id", lobbyId)
+      .select("id")
+      .maybeSingle();
 
-    if (lobbyError) {
+    if (lobbyError || !lobbyUpdate) {
       console.error("Error resetting match (lobby):", lobbyError);
       return false;
     }
 
-    const { error: playersError } = await client
+    const { data: playersUpdated, error: playersError } = await client
       .from("lobby_players")
       .update({ games_won: 0, life_points: maxLifePoints })
-      .eq("lobby_id", lobbyId);
+      .eq("lobby_id", lobbyId)
+      .select("id");
 
-    if (playersError) {
+    if (playersError || !playersUpdated?.length) {
       console.error("Error resetting match (players):", playersError);
       return false;
     }
@@ -640,7 +682,7 @@ export async function recordDiceRoll(
   result: string,
 ): Promise<boolean> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const { error } = await client.from("dice_rolls").insert({
       lobby_id: lobbyId,
       player_id: playerId,
@@ -663,7 +705,7 @@ export async function recordDiceRoll(
 
 export async function getDiceRolls(lobbyId: string): Promise<DiceRoll[]> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const { data, error } = await client
       .from("dice_rolls")
       .select()
@@ -686,7 +728,7 @@ export async function getDiceRolls(lobbyId: string): Promise<DiceRoll[]> {
 // Duel history
 export async function getDuelHistory(lobbyId: string): Promise<DuelHistory[]> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId);
     const { data, error } = await client
       .from("duel_history")
       .select()
@@ -708,7 +750,7 @@ export async function getDuelHistory(lobbyId: string): Promise<DuelHistory[]> {
 // Get host player for a lobby
 export async function getHostPlayer(lobbyId: string): Promise<LobbyPlayer | null> {
   try {
-    const client = await getAdminClient();
+    const client = await getLobbyClient(lobbyId, undefined, "host");
     const { data, error } = await client
       .from("lobby_players")
       .select()

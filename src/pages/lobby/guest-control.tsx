@@ -20,6 +20,7 @@ import {
   setPlayerActive,
   updatePlayerAvatar,
   joinLobby,
+  verifyLobbyCapability,
   DEFAULT_MAX_LIFE_POINTS,
   type LobbyPlayer,
   type Lobby,
@@ -42,6 +43,7 @@ import { LIFE_POINTS_KEYS, LIFE_POINTS_MODIFERS } from "./utils/constants";
 
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { getSafeAvatarImages, PLAYERS_IMAGES } from "@/lib/avatars";
+import { activateLobbyCapability } from "@/lib/lobby-capability";
 
 export default function GuestControl() {
   const params = useParams();
@@ -87,7 +89,7 @@ export default function GuestControl() {
     }
     queuedActiveRef.current = nextActive;
     presenceQueueRef.current = presenceQueueRef.current
-      .then(() => setPlayerActive(playerId, nextActive))
+      .then(() => setPlayerActive(lobbyId, playerId, nextActive, playerId))
       .catch((e) => {
         console.error("Error updating player presence:", e);
         return false;
@@ -106,7 +108,7 @@ export default function GuestControl() {
     setAllPlayers((prev) =>
       prev.map((p) => (p.id === target.id ? { ...p, life_points: lifePoints } : p)),
     );
-    const ok = await updatePlayerLifePoints(target.id, lifePoints);
+    const ok = await updatePlayerLifePoints(lobbyId, target.id, lifePoints, playerId ?? undefined);
     if (!ok) {
       const latestPlayers = await getLobbyPlayers(lobbyId);
       const latest = latestPlayers.find((p) => p.id === target.id);
@@ -262,7 +264,7 @@ export default function GuestControl() {
       ),
     );
 
-    const ok = await updatePlayerAvatar(target.id, nextAvatarKey);
+    const ok = await updatePlayerAvatar(lobbyId, target.id, nextAvatarKey);
     if (!ok) {
       const latestPlayers = await getLobbyPlayers(lobbyId);
       const latest = latestPlayers.find((p) => p.id === target.id);
@@ -297,6 +299,14 @@ export default function GuestControl() {
     const initializePlayer = async () => {
       console.log({ lobbyId, playerId });
       if (!playerId) {
+        await navigate("/lobby/join");
+        return;
+      }
+
+      if (
+        !activateLobbyCapability(lobbyId, playerId) ||
+        !(await verifyLobbyCapability(lobbyId, playerId, "player"))
+      ) {
         await navigate("/lobby/join");
         return;
       }

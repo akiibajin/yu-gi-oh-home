@@ -1,4 +1,4 @@
-import getAdminClient from "@/config/supabase";
+import getSupabaseClient from "@/config/supabase";
 import { getSoundboardMetadata, type SoundboardSound } from "@/lib/sfx";
 
 const MEDIA_BUCKET = "media";
@@ -16,7 +16,7 @@ function getPublicObjectUrl(path: string): string {
 }
 
 export async function getSoundCatalog(): Promise<SoundboardSound[]> {
-  const client = await getAdminClient();
+  const client = await getSupabaseClient();
   const sounds: SoundboardSound[] = [];
   const visitedFolders = new Set<string>();
 

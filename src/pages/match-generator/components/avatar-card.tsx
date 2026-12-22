@@ -62,7 +62,7 @@ export function AvatarCard({
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
+            className="h-full w-full min-w-20 min-h-20 object-contain transition-transform duration-200 group-hover:scale-[1.04]"
           />
         ) : (
           <span className="text-4xl text-primary/40" aria-hidden="true">

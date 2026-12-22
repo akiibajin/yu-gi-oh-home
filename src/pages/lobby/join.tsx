@@ -11,6 +11,7 @@ import { getSafeAvatarImages, PLAYERS_IMAGES } from "@/lib/avatars";
 import type { LobbyPlayer } from "@/lib/lobby";
 import { QRScanner } from "@/components/qr-scanner";
 import { toast } from "sonner";
+import { activateLobbyCapability } from "@/lib/lobby-capability";
 
 export default function JoinLobby() {
   const isDev = import.meta.env.DEV;
@@ -43,6 +44,7 @@ export default function JoinLobby() {
       const result = await joinLobby(lobbyCode.trim(), selectedAvatar);
 
       if (result) {
+        activateLobbyCapability(result.lobby.id, result.player.id);
         const url = `/lobby/guest/${result.lobby.id}?playerId=${result.player.id}`;
         if (isDev) console.log("Navigating to:", url);
         await navigate(url);
@@ -71,6 +73,7 @@ export default function JoinLobby() {
         setError("No se pudo reingresar. Puede que el jugador ya esté activo.");
         return;
       }
+      activateLobbyCapability(result.lobby.id, result.player.id);
       const url = `/lobby/guest/${result.lobby.id}?playerId=${result.player.id}`;
       await navigate(url);
     } catch (err) {

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { closeLobby, getActiveLobbies, getHostPlayer, type Lobby } from "@/lib/lobby";
 import { RefreshCwIcon, ShieldIcon, UsersIcon, MonitorPlayIcon, UserIcon } from "lucide-react";
+import { activateLobbyCapability, hasLobbyCapability } from "@/lib/lobby-capability";
 
 export default function LobbyIndex() {
   const navigate = useNavigate();
@@ -71,6 +72,11 @@ export default function LobbyIndex() {
     const hostPlayer = await getHostPlayer(lobby.id);
     if (!hostPlayer) {
       setError("No se pudo encontrar al anfitrión de esta sala.");
+      return;
+    }
+
+    if (!activateLobbyCapability(lobby.id, hostPlayer.id)) {
+      setError("No se encontró la credencial de anfitrión guardada en este dispositivo.");
       return;
     }
 
@@ -145,14 +151,16 @@ export default function LobbyIndex() {
                 </div>
               </div>
               <div className="flex flex-col gap-2 w-full md:w-auto">
-                <Button
-                  variant="primary"
-                  className="w-full"
-                  onClick={() => handleEnterAsHost(lobby)}
-                >
-                  <MonitorPlayIcon className="w-4 h-4 mr-2" />
-                  Entrar como Marcador
-                </Button>
+                {hasLobbyCapability(lobby.id, "host") && (
+                  <Button
+                    variant="primary"
+                    className="w-full"
+                    onClick={() => handleEnterAsHost(lobby)}
+                  >
+                    <MonitorPlayIcon className="w-4 h-4 mr-2" />
+                    Entrar como Marcador
+                  </Button>
+                )}
                 <Button
                   variant="secondary"
                   className="w-full"
@@ -169,13 +177,15 @@ export default function LobbyIndex() {
                   <UserIcon className="w-4 h-4 mr-2" />
                   Entrar como Jugador
                 </Button>
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  onClick={() => handleCloseLobby(lobby.id)}
-                >
-                  Cerrar sala
-                </Button>
+                {hasLobbyCapability(lobby.id, "host") && (
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    onClick={() => handleCloseLobby(lobby.id)}
+                  >
+                    Cerrar sala
+                  </Button>
+                )}
               </div>
             </div>
           ))}

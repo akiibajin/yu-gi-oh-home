@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader, CardMeta, CardTitle } from "@/components/ui/card";
 import { createLobby, DEFAULT_MAX_LIFE_POINTS } from "@/lib/lobby";
+import { activateLobbyCapability } from "@/lib/lobby-capability";
 import { Input } from "@/components/ui/input";
 import { CrownIcon } from "lucide-react";
 
@@ -30,14 +31,10 @@ export default function CreateLobby() {
     setError("");
 
     try {
-      const result = await createLobby(
-        HOST_DISPLAY_NAME,
-        undefined,
-        undefined,
-        parsedMaxLifePoints,
-      );
+      const result = await createLobby(HOST_DISPLAY_NAME, undefined, parsedMaxLifePoints);
 
       if (result) {
+        activateLobbyCapability(result.lobby.id, result.player.id);
         // Navigate to host display with lobby data
         const url = `/lobby/host/${result.lobby.id}?code=${result.lobby.lobby_code}&playerId=${result.player.id}`;
         console.log("Navigating to:", url);

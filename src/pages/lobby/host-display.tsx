@@ -21,6 +21,7 @@ import {
   DEFAULT_MAX_LIFE_POINTS,
   type LobbyPlayer,
   type Lobby,
+  verifyLobbyCapability,
 } from "@/lib/lobby";
 import { LobbyPlayerCard } from "@/components/lobby-player-card";
 import { Timer } from "@/components/timer";
@@ -31,6 +32,7 @@ import QRCodeReact from "react-qr-code";
 import { CopyIcon, CrownIcon, UsersIcon, QrCodeIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { playLifePointChangeSfx, preloadLifePointChangeSfx } from "@/lib/sfx";
+import { activateLobbyCapability } from "@/lib/lobby-capability";
 
 const QRCode = QRCodeReact as any;
 
@@ -40,6 +42,7 @@ export default function HostDisplay() {
   const lobbyId = params["lobbyId"] ?? "";
   const navigate = useNavigate();
   const code = searchParams.get("code");
+  const hostPlayerId = searchParams.get("playerId");
   const [players, setPlayers] = useState<LobbyPlayer[]>([]);
   const previousLifePointsRef = useRef<Map<string, number> | null>(null);
   const [lobby, setLobby] = useState<Lobby | null>(null);
@@ -161,7 +164,7 @@ export default function HostDisplay() {
     setQuitting((prev) => ({ ...prev, [target.id]: true }));
     setKickError("");
     try {
-      const deactivated = await setPlayerActive(target.id, false);
+      const deactivated = await setPlayerActive(lobbyId, target.id, false);
       if (!deactivated) {
         setKickError("No se pudo quitar al jugador. Inténtalo de nuevo.");
         return;
@@ -217,6 +220,15 @@ export default function HostDisplay() {
     };
 
     const initializeLobby = async () => {
+      if (
+        hostPlayerId &&
+        (!activateLobbyCapability(lobbyId, hostPlayerId) ||
+          !(await verifyLobbyCapability(lobbyId, hostPlayerId, "host")))
+      ) {
+        await navigate("/lobby/");
+        return;
+      }
+
       // Load initial lobby data
       const lobbyData = await getLobby(lobbyId);
       if (lobbyData) setLobby(lobbyData);
@@ -255,7 +267,7 @@ export default function HostDisplay() {
         (lobbyChannel as { unsubscribe: () => void }).unsubscribe();
       }
     };
-  }, [lobbyId, mockPlayerCount]);
+  }, [lobbyId, mockPlayerCount, hostPlayerId, navigate]);
 
   if (loading) {
     return (

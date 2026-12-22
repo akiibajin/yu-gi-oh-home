@@ -1,24 +1,31 @@
 import { createClient } from "@supabase/supabase-js";
+import { getLobbyCapability, type LobbyCapabilityRole } from "@/lib/lobby-capability";
 
-const supabaseAdminUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublicKey = import.meta.env.VITE_SUPABASE_PUBLIC_KEY;
 
-const getAdminClient = async () => {
-  if (!supabaseAdminUrl || !supabasePublicKey) {
+const createSupabaseClient = (capability?: string) => {
+  if (!supabaseUrl || !supabasePublicKey) {
     throw new Error("Missing Supabase environment variables");
   }
-  try {
-    const adminClient = createClient(supabaseAdminUrl, supabasePublicKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-    if (!adminClient) {
-      throw new Error("Supabase admin client creation failed");
-    }
-    return adminClient;
-  } catch (e) {
-    console.warn("Bucket verification failed:", e);
-    throw new Error("Supabase admin client initialization failed");
-  }
+
+  return createClient(supabaseUrl, supabasePublicKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    ...(capability
+      ? { global: { headers: { "x-lobby-capability": capability } } }
+      : {}),
+  });
 };
 
-export default getAdminClient;
+const getSupabaseClient = async () => createSupabaseClient();
+
+export async function getLobbyClient(
+  lobbyId: string,
+  playerId?: string,
+  role?: LobbyCapabilityRole,
+) {
+  const capability = getLobbyCapability(lobbyId, playerId, role);
+  return createSupabaseClient(capability?.token);
+}
+
+export default getSupabaseClient;
