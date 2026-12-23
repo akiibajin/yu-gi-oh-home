@@ -626,9 +626,10 @@ export async function recordGameResult(
   hostFinalLp: number,
   guestFinalLp: number,
   durationSeconds: number,
+  actorPlayerId: string,
 ): Promise<boolean> {
   try {
-    const client = await getLobbyClient(lobbyId);
+    const client = await getLobbyClient(lobbyId, actorPlayerId, "player");
     const lobby = await getLobby(lobbyId);
     if (!lobby) return false;
 

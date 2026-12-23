@@ -9,6 +9,7 @@ To enable the timer, best-of-3 matches, dice roller, duel history, and configura
 - `src-tauri/migrations/008_add_timer_and_match_tracking.sql`
 - `src-tauri/migrations/009_add_lobby_max_life_points.sql`
 - `src-tauri/migrations/010_lobby_capabilities.sql`
+- `src-tauri/migrations/011_duel_history_capabilities.sql`
 
 These migrations add the following fields and tables to your database:
 
@@ -56,7 +57,7 @@ The app stores each host/player capability in local storage and sends it in the 
 
 The six-character lobby code remains the public admission code. Anyone who can join with that code can receive a player capability, including reclaiming an inactive guest slot; the code is not a secret for protecting an existing membership. Active lobbies and their player lists remain publicly readable to support lobby discovery and inactive-slot selection. These capabilities restrict direct table access to admitted lobby participants, but do not prevent public lobby admission or malicious changes by a participant.
 
-Migration 010 only applies RLS to `lobbies` and `lobby_players`. Review policies for `duel_history` and `dice_rolls` separately if those tables are exposed through PostgREST.
+Migration 010 only applies RLS to `lobbies` and `lobby_players`. Apply migration 011 after it to enable capability-scoped reads and guest inserts for `duel_history`. `dice_rolls` still needs a separate policy review if it is exposed through PostgREST.
 
 After applying the migrations, restart the app to ensure all components load the new fields.
 
@@ -75,7 +76,12 @@ create index if not exists lobby_players_lobby_id_active_idx
 	 on public.lobby_players (lobby_id, active);
 ```
 
-After adding the presence column, apply `src-tauri/migrations/010_lobby_capabilities.sql`.
+After adding the presence column, apply `src-tauri/migrations/010_lobby_capabilities.sql`, followed by `src-tauri/migrations/011_duel_history_capabilities.sql`. If migration 010 is already applied, apply only migration 011. For Supabase, run the needed migration file(s) in the SQL editor in this order. For local Postgres, apply them with:
+
+```bash
+psql -U your_user -d your_database -f src-tauri/migrations/010_lobby_capabilities.sql
+psql -U your_user -d your_database -f src-tauri/migrations/011_duel_history_capabilities.sql
+```
 
 ## New Features
 

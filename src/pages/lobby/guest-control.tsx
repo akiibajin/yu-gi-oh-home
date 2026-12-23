@@ -168,6 +168,7 @@ export default function GuestControl() {
         hostPlayer.life_points,
         joiningPlayer.life_points,
         lobby.timer_seconds ?? 0,
+        joiningPlayer.id,
       );
 
       if (!saved) {
@@ -780,7 +781,7 @@ export default function GuestControl() {
               return (
                 <div
                   key={candidate.id}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-background/30 p-3"
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-xl border border-border bg-background/30 p-2 sm:flex sm:gap-3 sm:p-3"
                 >
                   <img src={avatar.standing} alt="" className="h-12 w-12 shrink-0 object-contain" />
                   <div className="min-w-0 flex-1">
@@ -799,7 +800,7 @@ export default function GuestControl() {
                       setResultError("");
                     }}
                     aria-label={`Declarar ganador a ${candidate.player_name}`}
-                    className="shrink-0"
+                    className="col-start-2 w-full sm:col-auto sm:w-auto"
                   >
                     <TrophyIcon className="mr-2 h-4 w-4" />
                     Ganó
@@ -820,8 +821,8 @@ export default function GuestControl() {
           }
         }}
       >
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl p-3 sm:p-5">
+          <DialogHeader className="px-1 py-2 pr-9 flex-col">
             <DialogTitle>Confirmar resultado</DialogTitle>
             <DialogDescription>
               {winnerDialogPlayer
@@ -830,14 +831,15 @@ export default function GuestControl() {
             </DialogDescription>
           </DialogHeader>
           {resultError && (
-            <p role="alert" className="text-sm text-red-400">
+            <p role="alert" className="px-1 text-sm text-red-400">
               {resultError}
             </p>
           )}
-          <DialogFooter>
+          <DialogFooter className="flex-col-reverse px-1 pb-1 pt-3 sm:flex-row">
             <Button
               type="button"
               variant="secondary"
+              className="w-full sm:w-auto"
               disabled={recordingResult}
               onClick={() => setWinnerDialogPlayerId(null)}
             >
@@ -846,6 +848,7 @@ export default function GuestControl() {
             <Button
               type="button"
               variant="primary"
+              className="w-full sm:w-auto"
               disabled={recordingResult || !winnerDialogPlayer || !canReportResult}
               onClick={() => void recordWin()}
             >
