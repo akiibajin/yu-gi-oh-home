@@ -7,12 +7,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  cleanupSoundboardAudio,
-  playSoundboardSound,
-  stopSoundboardSound,
-  type SoundboardSound,
-} from "@/lib/sfx";
+import type { SoundboardSound } from "@/lib/sfx";
+import { sendLobbyMedia } from "@/lib/lobby";
 import { getSoundCatalog } from "@/lib/sound-catalog";
 import { Music2Icon, PlayIcon, RotateCcwIcon, SquareIcon } from "lucide-react";
 
@@ -66,10 +62,16 @@ function readSavedPosition(): Position | null {
   return null;
 }
 
-export function GuestSoundboard() {
+export function GuestSoundboard({
+  lobbyId,
+  playerId,
+}: {
+  lobbyId: string;
+  playerId: string | null;
+}) {
   const [position, setPosition] = useState<Position | null>(null);
   const [open, setOpen] = useState(false);
-  const [playingSoundId, setPlayingSoundId] = useState<string | null>(null);
+  const [selectedSoundId, setSelectedSoundId] = useState<string | null>(null);
   const [sounds, setSounds] = useState<SoundboardSound[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
@@ -78,7 +80,6 @@ export function GuestSoundboard() {
   const [playbackError, setPlaybackError] = useState(false);
   const dragStartRef = useRef<DragStart | null>(null);
   const suppressClickRef = useRef(false);
-  const playRequestRef = useRef(0);
 
   useEffect(() => {
     setPosition(readSavedPosition() ?? getDefaultPosition());
@@ -131,39 +132,25 @@ export function GuestSoundboard() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(
-    () => () => {
-      playRequestRef.current += 1;
-      cleanupSoundboardAudio();
-    },
-    [],
-  );
-
-  const stopPlayback = () => {
-    playRequestRef.current += 1;
-    stopSoundboardSound();
-    setPlayingSoundId(null);
-    setPlaybackError(false);
+  const stopPlayback = async () => {
+    if (!playerId) {
+      setPlaybackError(true);
+      return;
+    }
+    const sent = await sendLobbyMedia(lobbyId, playerId, { action: "stop" });
+    setPlaybackError(!sent);
+    if (sent) setSelectedSoundId(null);
   };
 
   const playSound = async (sound: SoundboardSound) => {
-    const request = ++playRequestRef.current;
-    setPlaybackError(false);
-    setPlayingSoundId(sound.id);
-    const started = await playSoundboardSound(sound, {
-      onEnded: () => {
-        if (playRequestRef.current === request) setPlayingSoundId(null);
-      },
-      onError: () => {
-        if (playRequestRef.current !== request) return;
-        setPlayingSoundId(null);
-        setPlaybackError(true);
-      },
-    });
-    if (!started && playRequestRef.current === request) {
-      setPlayingSoundId(null);
+    if (!playerId) {
       setPlaybackError(true);
+      return;
     }
+    setPlaybackError(false);
+    const sent = await sendLobbyMedia(lobbyId, playerId, { action: "play", media: sound });
+    if (sent) setSelectedSoundId(sound.id);
+    else setPlaybackError(true);
   };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -232,18 +219,12 @@ export function GuestSoundboard() {
         <Music2Icon aria-hidden="true" className="h-6 w-6" />
       </Button>
 
-      <Dialog
-        open={open}
-        onOpenChange={(nextOpen) => {
-          setOpen(nextOpen);
-          if (!nextOpen) stopPlayback();
-        }}
-      >
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] max-w-135 overflow-hidden">
           <DialogHeader className="flex-col items-start gap-2 pr-12">
             <DialogTitle>Soundboard del duelo</DialogTitle>
             <DialogDescription className="mt-0 flex-none overflow-visible p-0 text-sm text-muted-foreground">
-              Elige un sonido para reproducirlo. Solo puede sonar uno a la vez.
+              Elige audio o video para reproducirlo en la pantalla del anfitrión.
             </DialogDescription>
           </DialogHeader>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-6">
@@ -267,11 +248,11 @@ export function GuestSoundboard() {
               </div>
             ) : sounds.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No hay archivos .mp3 o .mpeg disponibles en el soundboard.
+                No hay archivos de audio o video disponibles en el soundboard.
               </p>
             ) : (
               sounds.map((sound) => {
-                const isPlaying = playingSoundId === sound.id;
+                const isSelected = selectedSoundId === sound.id;
                 return (
                   <div
                     key={sound.id}
@@ -281,13 +262,13 @@ export function GuestSoundboard() {
                       <p className="truncate font-medium text-foreground">{sound.name}</p>
                       <p className="text-xs text-muted-foreground">{sound.category}</p>
                     </div>
-                    {isPlaying ? (
+                    {isSelected ? (
                       <Button
                         type="button"
                         variant="danger"
                         size="sm"
-                        aria-label={`Detener ${sound.name}`}
-                        onClick={stopPlayback}
+                        aria-label={`Detener ${sound.name} en la pantalla del anfitrión`}
+                        onClick={() => void stopPlayback()}
                       >
                         <SquareIcon aria-hidden="true" className="h-4 w-4" />
                         Detener
@@ -297,11 +278,10 @@ export function GuestSoundboard() {
                         type="button"
                         variant="secondary"
                         size="sm"
-                        aria-label={`Reproducir ${sound.name}`}
+                        aria-label={`Reproducir ${sound.name} en la pantalla del anfitrión`}
                         onClick={() => void playSound(sound)}
                       >
                         <PlayIcon aria-hidden="true" className="h-4 w-4" />
-                        Reproducir
                       </Button>
                     )}
                   </div>
@@ -310,7 +290,7 @@ export function GuestSoundboard() {
             )}
             {playbackError ? (
               <p role="alert" className="text-sm text-destructive">
-                No se pudo cargar el sonido. Comprueba tu conexión e inténtalo de nuevo.
+                No se pudo enviar el audio o video a la pantalla del anfitrión. Inténtalo de nuevo.
               </p>
             ) : null}
           </div>

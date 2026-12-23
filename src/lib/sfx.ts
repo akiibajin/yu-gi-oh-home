@@ -1,8 +1,11 @@
+export type SoundboardMediaKind = "audio" | "video";
+
 export interface SoundboardSound {
   id: string;
   name: string;
   category: string;
   url: string;
+  kind: SoundboardMediaKind;
 }
 
 const SOUND_METADATA: Record<string, { name: string; category: string }> = {
@@ -124,6 +127,7 @@ function getLifePointChangeSound(): SoundboardSound | null {
     name: "Life points changed",
     category: "Duel",
     url: `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/media/lp change 5ds.mp3`,
+    kind: "audio",
   };
 }
 

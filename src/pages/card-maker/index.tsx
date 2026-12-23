@@ -10,8 +10,7 @@ import type { CardMakerFormExportOptions } from "@/pages/card-maker/component/ca
 import { openPath } from "@tauri-apps/plugin-opener";
 import { getCardMakerImagesDir } from "@/lib/tauri/card-maker-images";
 import { preloadCardMakerTemplateImages } from "@/pages/card-maker/preload-card-templates";
-import { Card, CardBody, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { ImportedCards } from "@/pages/card-maker/component/imported-cards";
 import { SkeletonCard, SkeletonText } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -26,8 +25,6 @@ function CardMakerView() {
     useState<CardMakerFormExportOptions | null>(null);
   const [deckResetNonce, setDeckResetNonce] = useState(0);
   const { card: draft, setCard, resetCard } = useCardStore();
-  const getImportedCardId = (card: Omit<YugiohCardDraft, "img"> & { imgUrl: string; id: string }) =>
-    String(card.id);
 
   const getDeckFolderName = (fileName: string | null) => {
     if (!fileName) return null;
@@ -131,44 +128,12 @@ function CardMakerView() {
       <div className="flex w-full flex-col gap-4 md:flex-row">
         <div className="w-full md:w-auto md:h-min md:max-w-115 lg:max-h-full lg:flex lg:flex-col space-y-4">
           <CardPreviewWrapper />
-          {cards.length ? (
-            <Card className="w-full">
-              <CardHeader>
-                <CardTitle>Cartas importadas</CardTitle>
-              </CardHeader>
-              <CardBody>
-                <div className="text-xs flex-1 max-h-[30dvh] overflow-auto flex flex-col gap-4">
-                  {cards.map((c) => {
-                    const cardId = getImportedCardId(c);
-                    return (
-                      <button
-                        key={cardId}
-                        type="button"
-                        onClick={() => void loadImportedCardIntoDraft(c, cardId)}
-                        className={`flex w-full items-center gap-2 rounded-md border px-2 py-1 text-left transition-colors ${
-                          selectedImportedCardKey === cardId
-                            ? "border-primary bg-accent/40"
-                            : "border-border hover:border-muted-foreground/60"
-                        }`}
-                      >
-                        <img className="size-12" src={c.imgUrl} alt={c.name} />
-                        <span className="truncate">{c.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <CardFooter className="flex justify-end">
-                  <Button
-                    type="button"
-                    className="px-3 py-2"
-                    onClick={() => void onOpenImportedCardsFolder()}
-                  >
-                    Abrir carpeta
-                  </Button>
-                </CardFooter>
-              </CardBody>
-            </Card>
-          ) : null}
+          <ImportedCards
+            cards={cards}
+            selectedCardKey={selectedImportedCardKey}
+            onSelect={(card, cardId) => void loadImportedCardIntoDraft(card, cardId)}
+            onOpenFolder={() => void onOpenImportedCardsFolder()}
+          />
         </div>
         <div className="min-w-0 flex flex-col flex-1">
           <div className="max-w-full mb-4">

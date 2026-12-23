@@ -418,7 +418,7 @@ export default function GuestControl() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 sm:px-5 md:py-6">
-      <GuestSoundboard />
+      <GuestSoundboard lobbyId={lobbyId} playerId={playerId} />
       <Card className="panel-glass-dark">
         <CardHeader className="flex flex-row items-center justify-between gap-3 px-4 pb-3 pt-4">
           <CardTitle className="text-lg">Jugadores activos</CardTitle>

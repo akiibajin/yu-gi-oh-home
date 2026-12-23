@@ -41,11 +41,13 @@ export async function getSoundCatalog(): Promise<SoundboardSound[]> {
         const path = folder ? `${folder}/${entry.name}` : entry.name;
         if (entry.id === null) {
           await visitFolder(path);
-        } else if (/\.(?:mpeg|mp3)$/i.test(entry.name)) {
+        } else if (/\.(?:mpeg|mp3|wav|ogg|oga|m4a|aac|mp4|webm|ogv|mov|m4v)$/i.test(entry.name)) {
+          const kind = /\.(?:mp4|webm|ogv|mov|m4v)$/i.test(entry.name) ? "video" : "audio";
           sounds.push({
             id: path,
             ...getSoundboardMetadata(path),
             url: getPublicObjectUrl(path),
+            kind,
           });
         }
       }

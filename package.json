@@ -1,6 +1,6 @@
 {
   "name": "yu-gi-oh-home",
-  "version": "8.4.0",
+  "version": "8.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "check": "vp check --fix",
     "prepare": "vp config",
-    "format": "vp fmt"
+    "format": "vp fmt",
+    "apk": "tauri android build --apk"
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.7",

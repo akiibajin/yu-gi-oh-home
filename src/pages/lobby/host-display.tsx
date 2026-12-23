@@ -22,6 +22,8 @@ import {
   type LobbyPlayer,
   type Lobby,
   verifyLobbyCapability,
+  subscribeLobbyMedia,
+  type LobbyMediaMessage,
 } from "@/lib/lobby";
 import { LobbyPlayerCard } from "@/components/lobby-player-card";
 import { Timer } from "@/components/timer";
@@ -33,6 +35,7 @@ import { CopyIcon, CrownIcon, UsersIcon, QrCodeIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { playLifePointChangeSfx, preloadLifePointChangeSfx } from "@/lib/sfx";
 import { activateLobbyCapability } from "@/lib/lobby-capability";
+import type { SoundboardSound } from "@/lib/sfx";
 
 const QRCode = QRCodeReact as any;
 
@@ -46,6 +49,7 @@ export default function HostDisplay() {
   const [players, setPlayers] = useState<LobbyPlayer[]>([]);
   const previousLifePointsRef = useRef<Map<string, number> | null>(null);
   const [lobby, setLobby] = useState<Lobby | null>(null);
+  const [activeMedia, setActiveMedia] = useState<SoundboardSound | null>(null);
   const requestedMockCount = Number(searchParams.get("mockPlayers"));
   const mockPlayerCount = Number.isFinite(requestedMockCount)
     ? Math.min(12, Math.max(0, Math.floor(requestedMockCount)))
@@ -191,6 +195,7 @@ export default function HostDisplay() {
   useEffect(() => {
     let channel: unknown = null;
     let lobbyChannel: unknown = null;
+    let mediaChannel: unknown = null;
     let pollId: number | undefined;
     previousLifePointsRef.current = null;
 
@@ -246,6 +251,14 @@ export default function HostDisplay() {
         setLobby(updatedLobby);
       });
 
+      mediaChannel = await subscribeLobbyMedia(
+        lobbyId,
+        hostPlayerId,
+        (message: LobbyMediaMessage) => {
+          setActiveMedia(message.action === "play" ? message.media : null);
+        },
+      );
+
       if (typeof window !== "undefined") {
         pollId = window.setInterval(() => {
           void refreshPlayers();
@@ -265,6 +278,9 @@ export default function HostDisplay() {
       }
       if (lobbyChannel && typeof lobbyChannel === "object" && "unsubscribe" in lobbyChannel) {
         (lobbyChannel as { unsubscribe: () => void }).unsubscribe();
+      }
+      if (mediaChannel && typeof mediaChannel === "object" && "unsubscribe" in mediaChannel) {
+        (mediaChannel as { unsubscribe: () => void }).unsubscribe();
       }
     };
   }, [lobbyId, mockPlayerCount, hostPlayerId, navigate]);
@@ -390,6 +406,70 @@ export default function HostDisplay() {
       </div>
 
       <DuelHistoryViewer lobbyId={lobbyId} />
+
+      {activeMedia?.kind === "audio" && (
+        <aside
+          role="status"
+          aria-label={`Reproduciendo ${activeMedia.name}`}
+          className="fixed bottom-4 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface-1 p-4 shadow-xl"
+        >
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="truncate font-medium text-foreground">{activeMedia.name}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="Cerrar reproductor de audio"
+              onClick={() => setActiveMedia(null)}
+            >
+              Cerrar
+            </Button>
+          </div>
+          <audio
+            key={activeMedia.id}
+            autoPlay
+            controls
+            className="w-full"
+            src={activeMedia.url}
+            onEnded={() => setActiveMedia(null)}
+            onError={() => setActiveMedia(null)}
+          />
+        </aside>
+      )}
+
+      {activeMedia?.kind === "video" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Reproduciendo ${activeMedia.name}`}
+            className="w-full max-w-5xl overflow-hidden rounded-lg border border-border bg-surface-1 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 p-3">
+              <p className="truncate font-medium text-foreground">{activeMedia.name}</p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label="Cerrar reproductor de video"
+                onClick={() => setActiveMedia(null)}
+              >
+                Cerrar
+              </Button>
+            </div>
+            <video
+              key={activeMedia.id}
+              autoPlay
+              controls
+              playsInline
+              className="max-h-[80vh] w-full bg-black"
+              src={activeMedia.url}
+              onEnded={() => setActiveMedia(null)}
+              onError={() => setActiveMedia(null)}
+            />
+          </section>
+        </div>
+      )}
 
       {inactiveGuests.length > 0 && (
         <Card>

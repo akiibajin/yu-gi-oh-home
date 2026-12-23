@@ -4,6 +4,7 @@ import {
   storeLobbyCapability,
   type LobbyCapabilityRole,
 } from "@/lib/lobby-capability";
+import type { SoundboardSound } from "@/lib/sfx";
 
 export const DEFAULT_MAX_LIFE_POINTS = 8000;
 
@@ -36,6 +37,8 @@ export interface LobbyPlayer {
   updated_at: string;
   games_won: number;
 }
+
+export type LobbyMediaMessage = { action: "stop" } | { action: "play"; media: SoundboardSound };
 
 export interface DuelHistory {
   id: string;
@@ -514,6 +517,104 @@ export async function subscribeLobby(lobbyId: string, callback: (lobby: Lobby) =
     return channel;
   } catch (error) {
     console.error("Error in subscribeLobby:", error);
+    return null;
+  }
+}
+
+const LOBBY_MEDIA_CHANNEL = (lobbyId: string) => `lobby_media_${lobbyId}`;
+
+function isLobbyMediaMessage(value: unknown): value is LobbyMediaMessage {
+  if (typeof value !== "object" || value === null || !("action" in value)) return false;
+  if (value.action === "stop") return true;
+  if (value.action !== "play" || !("media" in value)) return false;
+
+  const media = value.media;
+  if (
+    typeof media !== "object" ||
+    media === null ||
+    !("url" in media) ||
+    !("name" in media) ||
+    !("category" in media) ||
+    !("id" in media) ||
+    !("kind" in media) ||
+    typeof media.url !== "string" ||
+    typeof media.name !== "string" ||
+    typeof media.category !== "string" ||
+    typeof media.id !== "string" ||
+    (media.kind !== "audio" && media.kind !== "video")
+  ) {
+    return false;
+  }
+
+  try {
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    if (!supabaseUrl) return false;
+    const mediaUrl = new URL(media.url);
+    const expectedOrigin = new URL(supabaseUrl).origin;
+    const allowedExtension =
+      media.kind === "video"
+        ? /\.(?:mp4|webm|ogv|mov|m4v)$/i
+        : /\.(?:mpeg|mp3|wav|ogg|oga|m4a|aac)$/i;
+    return (
+      mediaUrl.origin === expectedOrigin &&
+      mediaUrl.pathname.startsWith("/storage/v1/object/public/media/") &&
+      allowedExtension.test(mediaUrl.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function sendLobbyMedia(
+  lobbyId: string,
+  playerId: string,
+  message: LobbyMediaMessage,
+): Promise<boolean> {
+  try {
+    const client = await getLobbyClient(lobbyId, playerId, "player");
+    const channel = client.channel(LOBBY_MEDIA_CHANNEL(lobbyId));
+    try {
+      const subscribed = await new Promise<boolean>((resolve) => {
+        channel.subscribe((status) => {
+          if (status === "SUBSCRIBED") resolve(true);
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            resolve(false);
+          }
+        });
+      });
+      if (!subscribed) return false;
+
+      const status = await channel.send({
+        type: "broadcast",
+        event: "media",
+        payload: message,
+      });
+      if (status !== "ok") console.error("Error sending lobby media:", status);
+      return status === "ok";
+    } finally {
+      await channel.unsubscribe();
+    }
+  } catch (error) {
+    console.error("Error sending lobby media:", error);
+    return false;
+  }
+}
+
+export async function subscribeLobbyMedia(
+  lobbyId: string,
+  hostPlayerId: string | null,
+  callback: (message: LobbyMediaMessage) => void,
+) {
+  try {
+    const client = await getLobbyClient(lobbyId, hostPlayerId ?? undefined, "host");
+    return client
+      .channel(LOBBY_MEDIA_CHANNEL(lobbyId))
+      .on("broadcast", { event: "media" }, ({ payload }) => {
+        if (isLobbyMediaMessage(payload)) callback(payload);
+      })
+      .subscribe();
+  } catch (error) {
+    console.error("Error subscribing to lobby media:", error);
     return null;
   }
 }
